@@ -98,7 +98,6 @@ def main():
             # 計算
             # calculate_hand_score(tiles, win_tile, melds=None, dora_indicators=None, config=None)
             # 副露 (Melds): mspzに副露が含まれる場合はそれもパースする必要があります。
-            # verify_shanten.py は副露を明示的に扱っていませんでした (すべて門前として処理?)。
             # 正確なスコア計算には副露を渡す必要があります。
             # ユーザーの `tehai` 文字列に副露が含まれている場合 (例: 私のパーサーの `[ ]` 表記など)、
             # `TilesConverter` はおそらく括弧をサポートしていません。

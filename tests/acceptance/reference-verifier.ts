@@ -19,7 +19,7 @@ const SCRIPTS_MOUNT_POINT = "/app/scripts";
 /**
  * 参照実装を呼び出す検証スクリプト（`tests/acceptance/scripts/` 配下）の名前。
  */
-export type VerifierScript = "verify_shanten.py" | "verify_score.py";
+export type VerifierScript = "verify_score.py";
 
 /**
  * 参照実装の呼び出しに失敗したことを表すエラー。
