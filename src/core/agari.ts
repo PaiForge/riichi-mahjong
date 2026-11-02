@@ -6,8 +6,7 @@ import type {
   MentsuHouraStructure,
   MentsuIndex,
 } from "../types";
-
-const MENTSU_INDICES: readonly MentsuIndex[] = [0, 1, 2, 3];
+import { MENTSU_INDICES } from "../types";
 
 /**
  * 面子の同一性を表すキー。種類・牌・副露の有無が同じ面子は、和了牌の

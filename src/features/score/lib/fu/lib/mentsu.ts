@@ -7,7 +7,7 @@ import type {
 } from "../../../../../types";
 import type { HouraContext } from "../../../../yaku/types";
 import { isSangenpai, isYaochu } from "../../../../../core/hai";
-import { type Fu } from "../../../../../types";
+import { type Fu, MENTSU_INDICES } from "../../../../../types";
 import { classifyMachi, type MachiType } from "../../../../../core/machi";
 import { isCompletedByAgari } from "../../../../../core/agari";
 import {
@@ -22,7 +22,6 @@ import {
 } from "../constants";
 
 /** 4面子の添字。面子ごとの符は和了構造の置き場所と突き合わせるため添字で回す */
-const MENTSU_INDICES: readonly MentsuIndex[] = [0, 1, 2, 3];
 
 /** 面子手で取りうる符の値（10符刻み） */
 const VALID_FU_VALUES: readonly Fu[] = [

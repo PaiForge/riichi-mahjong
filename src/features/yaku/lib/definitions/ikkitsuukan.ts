@@ -1,7 +1,7 @@
 import { createYaku } from "../builder";
 import type { HouraStructure, YakuDefinition } from "../../types";
 
-import { kindIdToSuitIndex } from "../../../../core/hai";
+import { kindIdToNumberIndex, kindIdToSuitIndex } from "../../../../core/hai";
 import { extractShuntsu, getShuntsuCombinations3 } from "../helpers";
 
 // 一気通貫の条件:
@@ -23,7 +23,7 @@ const checkIkkitsuukan = (hand: HouraStructure): boolean => {
     if (suits.size !== 1 || suits.has(undefined)) return false;
 
     // 先頭牌が 1, 4, 7（0-based で 0, 3, 6）で揃っていれば成立
-    const starts = new Set(firstHais.map((h) => h % 9));
+    const starts = new Set(firstHais.map(kindIdToNumberIndex));
     return starts.has(0) && starts.has(3) && starts.has(6);
   });
 };

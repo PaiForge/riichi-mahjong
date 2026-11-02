@@ -17,7 +17,6 @@ describe("平和の判定", () => {
     const context = {
       ...baseContext,
       agariHai: HaiKind.SouZu4,
-      doraMarkers: [],
     };
 
     expect(pinfuDefinition.isSatisfied(hand, context)).toBe(true);
@@ -30,7 +29,6 @@ describe("平和の判定", () => {
       ...baseContext,
       isMenzen: false,
       agariHai: HaiKind.SouZu4,
-      doraMarkers: [],
     };
     expect(pinfuDefinition.isSatisfied(hand, context)).toBe(false);
     expect(pinfuDefinition.getHansu(hand, context)).toBe(0);
