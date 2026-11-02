@@ -6,7 +6,8 @@ import globals from "globals";
 
 export default tseslint.config(
   {
-    ignores: ["dist/**", "node_modules/**", "coverage/**", "eslint.config.mjs"],
+    // tools/ は配布物にもテストにも含まれない開発用スクリプト（node で直接実行する）
+    ignores: ["dist/**", "node_modules/**", "coverage/**", "eslint.config.mjs", "tools/**"],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
