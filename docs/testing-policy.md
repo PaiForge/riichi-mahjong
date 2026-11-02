@@ -18,6 +18,7 @@
 **検証戦略 (Verification Strategy):**
 1.  **外部ライブラリとのクロスチェック:**
     -   本ライブラリの計算結果が正しいことを保証するため、Dockerコンテナ上で動作する信頼性の高い外部ライブラリ（Python製 `mahjong`）の結果と突き合わせる「Differential Testing」を行います。
+    -   **対象は点数計算のみです。** シャンテン数は運用実績があり、参照実装への依存に見合わないため、受け入れテストを持たず単体テスト（`src/features/shanten/`）で検証します。
     -   これにより、ライブラリの移植ミスやロジックの欠陥を確実に検出します。
     -   各ケースは「コード内に定義した期待値との一致 (Primary)」と「参照実装の結果との一致 (Secondary)」の両方を検証します。参照実装の結果が期待値と食い違う場合もテスト失敗とし、テストデータの誤りを検出します。
     -   **参照実装の呼び出し方:** 参照実装はホストの Python ではなく、必ず Docker イメージ `riichi-mahjong-verifier` 上で実行します（ホストに Python 環境を要求せず、CI と手元で同じ結果になるため）。呼び出しは `tests/acceptance/reference-verifier.ts` の共通ヘルパー（`ensureVerifierImage` / `runReferenceVerifier`）に集約し、各テストファイルで `docker` や `python` を直接起動しないでください。入力は JSON 配列を stdin で渡し、`tests/acceptance/scripts/*.py` が stdout に JSON 配列を返します。
