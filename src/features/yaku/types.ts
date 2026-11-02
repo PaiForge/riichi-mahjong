@@ -207,14 +207,6 @@ export interface Yaku {
   };
 }
 
-/**
- * 役の成立判定関数
- * @param hand 分解された手牌構造
- * @param context 判定コンテキスト
- * @returns 成立回数 (0なら不成立、役牌などで複数成立しうる)
- */
-export type YakuCheck = (hand: HouraStructure, context: HouraContext) => number;
-
 export interface YakuDefinition {
   readonly yaku: Yaku;
   readonly isSatisfied: (
