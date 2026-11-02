@@ -18,6 +18,10 @@ export {
  * NOTE: 入力は必ず牌種ID (`HaiKindId`) である必要があります。
  * 物理牌ID (`HaiId`) を持っている場合は、事前に `haiIdToKindId` で変換してください。
  *
+ * `Tehai13` を受け取る他の公開 API と異なり、入力を `validateTehai13` で
+ * 再検証して `Result` を返します。後方互換のために残している挙動で、
+ * 検証済みの `Tehai13` を渡す限り `Err` にはなりません。
+ *
  * @param tehai 手牌
  * @returns シャンテン数
  */

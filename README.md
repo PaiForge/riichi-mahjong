@@ -33,6 +33,38 @@ if (parsed.isOk()) {
 }
 ```
 
+## 手牌の検証 (Tehai Validation)
+
+役判定・点数計算などの公開 API は、手牌を `Tehai13`（13枚）/ `Tehai14`（14枚）型で受け取ります。
+これらは枚数と牌の整合性（同種4枚以下・物理牌 ID の重複なし）を**検証済み**であることを表す型で、
+受け取った API は入力を再検証しません。パースや変換で得た `Tehai` は、`validateTehai13` /
+`validateTehai14`（`Result` を返す）か `isTehai13` / `isTehai14`（型ガード）を通してから渡してください。
+
+```ts
+import {
+  parseMpsz,
+  tehaiToHaiKindId,
+  validateTehai14,
+  calculateScoreForTehai,
+  HaiKind,
+} from "@pai-forge/riichi-mahjong";
+
+const result = parseMpsz("123m456p789s11z222z")
+  .map(tehaiToHaiKindId)
+  .andThen(validateTehai14) // 枚数・整合性の検証。以降は Tehai14 として扱える
+  .andThen((tehai) =>
+    calculateScoreForTehai(tehai, {
+      agariHai: HaiKind.Nan,
+      bakaze: HaiKind.Ton,
+      jikaze: HaiKind.Nan,
+      isTsumo: false,
+      doraMarkers: [],
+    }),
+  );
+```
+
+例外として `calculateShanten` は後方互換のため入力を再検証し、`Result` を返します。
+
 ## 前提条件 (Prerequisites)
 
 開発やテスト実行には以下のツールが必要です。
