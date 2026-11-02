@@ -2,7 +2,7 @@ import { Result, ok, err } from "neverthrow";
 import { MpszParseError } from "../../errors";
 import { AkaHai, HAI_KIND_IDS, HaiKind, type HaiCode } from "../../types";
 import { haiCodeToKindId, isAkaHai, kindIdToHaiType } from "../../core/hai";
-import type { Suit } from "./mpsz-scanner";
+import { SUITS, type Suit } from "./mpsz-scanner";
 
 /** サフィックスに対応する牌種IDの起点（その色の 1 の牌） */
 const SUIT_BASE: Readonly<Record<Suit, HaiCode>> = {
@@ -19,9 +19,6 @@ const AKA_OF_SUIT: Readonly<Record<Suit, HaiCode | undefined>> = {
   s: AkaHai.SouZu5,
   z: undefined,
 };
-
-/** 色の表記順（正規形の整列に使う） */
-const SUIT_ORDER: readonly Suit[] = ["m", "p", "s", "z"];
 
 /**
  * 数字とサフィックスを牌コードに変換する。
@@ -92,5 +89,5 @@ export function haiCodeToNotation(code: HaiCode): HaiNotation {
  * 色の整列順位 (m → p → s → z) を返す。
  */
 export function suitOrder(suit: Suit): number {
-  return SUIT_ORDER.indexOf(suit);
+  return SUITS.indexOf(suit);
 }

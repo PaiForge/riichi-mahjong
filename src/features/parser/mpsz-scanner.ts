@@ -30,7 +30,8 @@ export interface ScannedBlock {
   readonly suit: Suit;
 }
 
-const SUITS: readonly Suit[] = ["m", "p", "s", "z"];
+/** 色のサフィックスの一覧（正規形での表記順 m → p → s → z） */
+export const SUITS: readonly Suit[] = ["m", "p", "s", "z"];
 const ANNOTATIONS: readonly Annotation[] = ["-", "=", "+", "^"];
 
 /** 囲み開始文字 → ブロック種別と閉じ文字 */
@@ -69,8 +70,7 @@ function isAnnotation(char: string): char is Annotation {
 interface ScanState {
   readonly blocks: readonly ScannedBlock[];
   readonly enclosure:
-    | { readonly kind: BlockKind; readonly closing: string }
-    | undefined;
+    { readonly kind: BlockKind; readonly closing: string } | undefined;
   readonly tiles: readonly ScannedTile[];
   readonly suit: Suit | undefined;
 }
