@@ -7,8 +7,8 @@ import type {
   Toitsu,
 } from "../types";
 import { type HouraContext } from "../types";
-import type { CompletedMentsu, HaiKindId, MentsuIndex } from "../../../types";
-import { HaiType } from "../../../types";
+import type { CompletedMentsu, HaiKindId } from "../../../types";
+import { HaiType, MENTSU_INDICES } from "../../../types";
 import {
   isSuupai,
   kindIdToHaiType,
@@ -67,8 +67,7 @@ export const countAnkou = (
     return 0;
   }
 
-  const indices: readonly MentsuIndex[] = [0, 1, 2, 3];
-  return indices.filter((index) => {
+  return MENTSU_INDICES.filter((index) => {
     const mentsu = hand.fourMentsu[index];
     if (mentsu.type === "Shuntsu" || mentsu.furo) return false;
     return context.isTsumo === true || !isCompletedByAgari(hand, index);

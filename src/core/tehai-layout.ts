@@ -5,6 +5,7 @@ import type {
   MentsuIndex,
   Toitsu,
 } from "../types";
+import { MENTSU_INDICES } from "../types";
 import { compareHaiCode, sortHaiCodes } from "./hai";
 
 /**
@@ -93,7 +94,6 @@ export type HouraBlock =
     };
 
 /** 面子の添字の一覧。`fourMentsu` の長さ 4 に対応する */
-const MENTSU_INDICES: readonly MentsuIndex[] = [0, 1, 2, 3];
 
 /**
  * 面子手の和了構造のブロック（雀頭と 4 面子）を手牌の左から右の並びの順に並べる（手牌配置）。
@@ -113,13 +113,11 @@ export function sortHouraBlocksByTehai(
 ): readonly HouraBlock[] {
   const blocks: readonly HouraBlock[] = [
     { kind: "Jantou", block: structure.jantou },
-    ...MENTSU_INDICES.map(
-      (index): HouraBlock => ({
-        kind: "Mentsu",
-        index,
-        block: structure.fourMentsu[index],
-      }),
-    ),
+    ...MENTSU_INDICES.map((index): HouraBlock => ({
+      kind: "Mentsu",
+      index,
+      block: structure.fourMentsu[index],
+    })),
   ];
   return sortBlocksByTehai(blocks, (b) => ({
     hais: b.block.hais,
