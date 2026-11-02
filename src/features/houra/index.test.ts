@@ -4,27 +4,11 @@ import { detectYaku } from "../yaku";
 import { calculateScoreForTehai } from "../score";
 import { NoYakuError } from "../../errors";
 import {
-  createHouraContext,
-  createScoreCalculationConfig,
+  createHouraContextWithAgari,
+  createScoreCalculationConfigWithAgari,
   createTehai,
-  getHaiKindId,
   unwrapOrThrow,
 } from "../../utils/test-helpers";
-import type { HouraContext } from "../yaku/types";
-import type { ScoreCalculationConfig } from "../score/types";
-
-/** テスト用の和了コンテキスト（門前・場風東・自風南・ドラなし）を作る */
-function createContext(agari: string, isTsumo: boolean): HouraContext {
-  return createHouraContext({ agariHai: getHaiKindId(agari), isTsumo });
-}
-
-/** テスト用の点数計算コンフィグ（子・場風東・自風南・ドラなし）を作る */
-function createConfig(agari: string, isTsumo: boolean): ScoreCalculationConfig {
-  return createScoreCalculationConfig({
-    agariHai: getHaiKindId(agari),
-    isTsumo,
-  });
-}
 
 describe("和了解釈の選択 (selectHouraInterpretation)", () => {
   describe("高点法", () => {
@@ -36,7 +20,7 @@ describe("和了解釈の選択 (selectHouraInterpretation)", () => {
       const tehai = createTehai("677778888999m55p");
       const interpretation = selectHouraInterpretation(
         tehai,
-        createContext("6m", false),
+        createHouraContextWithAgari("6m"),
       );
 
       expect(interpretation?.yakuResult).toEqual([["Sanankou", 2]]);
@@ -51,7 +35,7 @@ describe("和了解釈の選択 (selectHouraInterpretation)", () => {
       const tehai = createTehai("33445566778899m");
       const interpretation = selectHouraInterpretation(
         tehai,
-        createContext("3m", false),
+        createHouraContextWithAgari("3m"),
       );
 
       expect(interpretation?.yakuResult).toEqual([
@@ -73,7 +57,7 @@ describe("和了解釈の選択 (selectHouraInterpretation)", () => {
       const tehai = createTehai("33445555m123456s");
       const interpretation = selectHouraInterpretation(
         tehai,
-        createContext("5m", false),
+        createHouraContextWithAgari("5m"),
       );
 
       expect(interpretation?.yakuResult).toEqual([
@@ -84,7 +68,10 @@ describe("和了解釈の選択 (selectHouraInterpretation)", () => {
       expect(interpretation?.machiType).toBe("Ryanmen");
 
       const score = unwrapOrThrow(
-        calculateScoreForTehai(tehai, createConfig("5m", false)),
+        calculateScoreForTehai(
+          tehai,
+          createScoreCalculationConfigWithAgari("5m"),
+        ),
       );
       expect(score.payment).toEqual({ type: "ron", amount: 2000 });
     });
@@ -94,7 +81,7 @@ describe("和了解釈の選択 (selectHouraInterpretation)", () => {
       const tehai = createTehai("23344555m123456s");
       const interpretation = selectHouraInterpretation(
         tehai,
-        createContext("2m", false),
+        createHouraContextWithAgari("2m"),
       );
 
       expect(interpretation?.yakuResult).toEqual([["Pinfu", 1]]);
@@ -110,7 +97,7 @@ describe("和了解釈の選択 (selectHouraInterpretation)", () => {
       const tehai = createTehai("34555m999p666s111z");
       const interpretation = selectHouraInterpretation(
         tehai,
-        createContext("5m", false),
+        createHouraContextWithAgari("5m"),
       );
 
       expect(interpretation?.yakuResult).toEqual([
@@ -128,7 +115,7 @@ describe("和了解釈の選択 (selectHouraInterpretation)", () => {
       const tehai = createTehai("222234m555z678s33s");
       const interpretation = selectHouraInterpretation(
         tehai,
-        createContext("2m", false),
+        createHouraContextWithAgari("2m"),
       );
 
       expect(interpretation?.yakuResult).toEqual([["Haku", 1]]);
@@ -144,7 +131,7 @@ describe("和了解釈の選択 (selectHouraInterpretation)", () => {
       const tehai = createTehai("111123m999p555s66z");
       const interpretation = selectHouraInterpretation(
         tehai,
-        createContext("1m", false),
+        createHouraContextWithAgari("1m"),
       );
 
       expect(interpretation?.yakuResult).toEqual([["Sanankou", 2]]);
@@ -159,7 +146,7 @@ describe("和了解釈の選択 (selectHouraInterpretation)", () => {
       const tehai = createTehai("123345m456p678s99p");
       const interpretation = selectHouraInterpretation(
         tehai,
-        createContext("3m", false),
+        createHouraContextWithAgari("3m"),
       );
 
       expect(interpretation?.yakuResult).toEqual([["Pinfu", 1]]);
@@ -174,7 +161,7 @@ describe("和了解釈の選択 (selectHouraInterpretation)", () => {
     const tehai = createTehai("234m234p456s678s55z");
     const interpretation = selectHouraInterpretation(
       tehai,
-      createContext("4m", false),
+      createHouraContextWithAgari("4m"),
     );
 
     expect(interpretation).toBeUndefined();
@@ -187,7 +174,7 @@ describe("和了解釈の順位付け (rankHouraInterpretations)", () => {
     //   [678m 777m 888m 999m 55p] 三暗刻 2翻50符 (基本点 800)
     //   [678m 789m 789m 77m? ...] 平和 + 一盃口 2翻30符 (基本点 480)
     const tehai = createTehai("677778888999m55p");
-    const context = createContext("6m", false);
+    const context = createHouraContextWithAgari("6m");
     const ranked = rankHouraInterpretations(tehai, context);
 
     expect(ranked.length).toBeGreaterThanOrEqual(2);
@@ -202,9 +189,9 @@ describe("和了解釈の順位付け (rankHouraInterpretations)", () => {
 
   it("成立する和了が無ければ空配列を返すこと", () => {
     const tehai = createTehai("234m234p456s678s55z");
-    expect(rankHouraInterpretations(tehai, createContext("4m", false))).toEqual(
-      [],
-    );
+    expect(
+      rankHouraInterpretations(tehai, createHouraContextWithAgari("4m")),
+    ).toEqual([]);
   });
 });
 
@@ -227,7 +214,7 @@ describe("役判定と点数計算の解釈の一致", () => {
     "%s の和了牌 %s (ツモ: %s) で detectYaku と calculateScoreForTehai が同じ解釈を採ること",
     (mpsz, agari, isTsumo) => {
       const tehai = createTehai(mpsz);
-      const config = createConfig(agari, isTsumo);
+      const config = createScoreCalculationConfigWithAgari(agari, { isTsumo });
 
       const yakuResult = detectYaku(tehai, config);
       const scoreResult = unwrapOrThrow(calculateScoreForTehai(tehai, config));
@@ -238,7 +225,7 @@ describe("役判定と点数計算の解釈の一致", () => {
 
   it("役が成立しない手では detectYaku が空配列を返し、点数計算は NoYakuError を返すこと", () => {
     const tehai = createTehai("234m234p456s678s55z");
-    const config = createConfig("4m", false);
+    const config = createScoreCalculationConfigWithAgari("4m");
 
     expect(detectYaku(tehai, config)).toEqual([]);
 

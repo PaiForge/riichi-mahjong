@@ -377,6 +377,54 @@ export function createToitsu(mpsz: string): Toitsu {
 }
 
 /**
+ * 和了牌を MPSZ 表記で指定して {@link createHouraContext} を呼びます。
+ *
+ * @param agari 和了牌（例: `"3m"`）
+ * @param overrides 和了牌以外に既定値から差し替えるフィールド
+ * @returns 和了コンテキスト
+ */
+export function createHouraContextWithAgari(
+  agari: string,
+  overrides: Omit<Partial<HouraContext>, "agariHai"> = {},
+): HouraContext {
+  return createHouraContext({ ...overrides, agariHai: getHaiKindId(agari) });
+}
+
+/**
+ * 和了牌を MPSZ 表記で指定して {@link createDetectYakuConfig} を呼びます。
+ *
+ * @param agari 和了牌（例: `"3m"`）
+ * @param overrides 和了牌以外に既定値から差し替えるフィールド
+ * @returns 役判定コンフィグ
+ */
+export function createDetectYakuConfigWithAgari(
+  agari: string,
+  overrides: Omit<Partial<DetectYakuConfig>, "agariHai"> = {},
+): DetectYakuConfig {
+  return createDetectYakuConfig({
+    ...overrides,
+    agariHai: getHaiKindId(agari),
+  });
+}
+
+/**
+ * 和了牌を MPSZ 表記で指定して {@link createScoreCalculationConfig} を呼びます。
+ *
+ * @param agari 和了牌（例: `"3m"`）
+ * @param overrides 和了牌以外に既定値から差し替えるフィールド
+ * @returns 点数計算コンフィグ
+ */
+export function createScoreCalculationConfigWithAgari(
+  agari: string,
+  overrides: Omit<Partial<ScoreCalculationConfig>, "agariHai"> = {},
+): ScoreCalculationConfig {
+  return createScoreCalculationConfig({
+    ...overrides,
+    agariHai: getHaiKindId(agari),
+  });
+}
+
+/**
  * テスト用の HaiKindId を取得します。
  */
 export function getHaiKindId(mpsz: string): HaiKindId {
