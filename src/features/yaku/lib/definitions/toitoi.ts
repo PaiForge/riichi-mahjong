@@ -1,16 +1,10 @@
 import { createYaku } from "../builder";
 import type { HouraStructure, YakuDefinition } from "../../types";
+import { extractTriplets } from "../helpers";
 
-const checkToitoi = (hand: HouraStructure): boolean => {
-  if (hand.type !== "Mentsu") {
-    return false;
-  }
-
-  // 全ての面子が刻子（Koutsu）または槓子（Kantsu）であることを確認
-  return hand.fourMentsu.every(
-    (mentsu) => mentsu.type === "Koutsu" || mentsu.type === "Kantsu",
-  );
-};
+const checkToitoi = (hand: HouraStructure): boolean =>
+  // 全ての面子が刻子（Koutsu）または槓子（Kantsu）であること
+  extractTriplets(hand).length === 4;
 
 export const toitoiDefinition: YakuDefinition = createYaku("Toitoi", {
   open: 2,

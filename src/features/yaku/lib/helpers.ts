@@ -51,6 +51,17 @@ export const extractTriplets = (
 };
 
 /**
+ * 手牌枠から槓子を抽出する。
+ * 面子手以外の場合は空配列を返す。
+ */
+export const extractKantsu = (hand: HouraStructure): readonly Kantsu[] => {
+  if (hand.type !== "Mentsu") {
+    return [];
+  }
+  return hand.fourMentsu.filter((m): m is Kantsu => m.type === "Kantsu");
+};
+
+/**
  * 手牌の刻子・槓子のうち、暗刻の数をカウントする
  * 四暗刻・三暗刻などの判定に使用
  *
