@@ -1,5 +1,6 @@
 import type { Tehai14 } from "../../types";
 import type { DetectYakuConfig, HouraContext } from "./types";
+import { isAnkan } from "../../core/mentsu";
 
 /**
  * 手牌が門前（メンゼン）かどうかを判定する。
@@ -18,10 +19,7 @@ export function isMenzen(tehai: Tehai14): boolean {
   }
 
   // 副露ブロックがある場合、全てが「暗槓」であれば門前とみなす
-  // 暗槓の定義: typeが"Kantsu"かつfuro情報を持たない（現状のデータ構造における定義）
-  return tehai.exposed.every((m) => {
-    return m.type === "Kantsu" && !m.furo;
-  });
+  return tehai.exposed.every(isAnkan);
 }
 
 /**

@@ -7,6 +7,7 @@ import type {
 } from "../types";
 import { MENTSU_INDICES } from "../types";
 import { compareHaiCode, sortHaiCodes } from "./hai";
+import { isAnkan } from "./mentsu";
 
 /**
  * 手牌のブロック (TehaiBlock)
@@ -130,5 +131,5 @@ export function sortHouraBlocksByTehai(
  * 副露情報のない槓子は暗槓であり、手の内ではなく晒して置く。
  */
 function isExposedMentsu(mentsu: CompletedMentsu): boolean {
-  return mentsu.furo !== undefined || mentsu.type === "Kantsu";
+  return mentsu.furo !== undefined || isAnkan(mentsu);
 }
