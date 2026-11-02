@@ -14,6 +14,15 @@ describe("calculateShanten (Integration)", () => {
       if (res.isOk()) expect(res.value).toBe(0);
     });
 
+    it("七対子が面子手より少ないシャンテン数の場合、七対子の値を返すこと", () => {
+      // 対子は 11p・44p の2組 (七対子 4シャンテン, 面子手 5シャンテン)
+      // 期待値は Python mahjong 1.4.0 の結果と一致することを確認済み
+      const tehai = createTehai13FromMpsz("59m1144589p16s14z");
+      const res = calculateShanten(tehai);
+      expect(res.isOk()).toBe(true);
+      if (res.isOk()) expect(res.value).toBe(4);
+    });
+
     it("国士無双の手が最善の場合、国士無双のシャンテン数を返すこと", () => {
       // 19m 19p 19s 1234567z (国士無双 聴牌: 0)
       const tehai = createTehai13FromMpsz("19m19p19s1234567z");
