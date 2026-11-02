@@ -407,13 +407,10 @@ describe("手牌からの点数計算 (calculateScoreForTehai) - 切り上げ満
   // 223344m 567p 678s + 55p ロン(4m)、ドラ表示牌 6p（ドラ 7p が1枚）
   // 断么 + 平和 + 一盃口 + ドラ1 = 4翻30符
   const tehai = createTehai("223344m567p678s55p");
-  const config = {
+  const config = createScoreCalculationConfig({
     agariHai: getHaiKindId("4m"),
-    bakaze: HaiKind.Ton,
-    jikaze: HaiKind.Nan,
-    isTsumo: false,
     doraMarkers: [getHaiKindId("6p")],
-  } as const;
+  });
 
   it("既定では 4翻30符 7700点となること", () => {
     const result = unwrapOrThrow(calculateScoreForTehai(tehai, config));
@@ -511,13 +508,10 @@ describe("手牌からの点数計算 (calculateScoreForTehai) - 風牌の役牌
   const agariHai = getHaiKindId("4m");
 
   it("場風の刻子だけの手が役ありとして計算できること", () => {
-    const result = calculateScoreForTehai(tehai, {
-      agariHai,
-      isTsumo: false,
-      bakaze: HaiKind.Ton,
-      jikaze: HaiKind.Nan,
-      doraMarkers: [],
-    });
+    const result = calculateScoreForTehai(
+      tehai,
+      createScoreCalculationConfig({ agariHai }),
+    );
     expect(result.isOk()).toBe(true);
     if (result.isErr()) return;
 
@@ -530,13 +524,10 @@ describe("手牌からの点数計算 (calculateScoreForTehai) - 風牌の役牌
 
   it("連風牌の刻子は2翻として点数に反映されること", () => {
     // 東場・東家（親）
-    const result = calculateScoreForTehai(tehai, {
-      agariHai,
-      isTsumo: false,
-      bakaze: HaiKind.Ton,
-      jikaze: HaiKind.Ton,
-      doraMarkers: [],
-    });
+    const result = calculateScoreForTehai(
+      tehai,
+      createScoreCalculationConfig({ agariHai, jikaze: HaiKind.Ton }),
+    );
     expect(result.isOk()).toBe(true);
     if (result.isErr()) return;
 
@@ -552,13 +543,10 @@ describe("手牌からの点数計算 (calculateScoreForTehai) - 風牌の役牌
 
   it("客風牌の刻子だけの手は役なし（NoYakuError）のままであること", () => {
     // 東場・南家で 333z（西）
-    const result = calculateScoreForTehai(createTehai("333z234m456p789s11p"), {
-      agariHai,
-      isTsumo: false,
-      bakaze: HaiKind.Ton,
-      jikaze: HaiKind.Nan,
-      doraMarkers: [],
-    });
+    const result = calculateScoreForTehai(
+      createTehai("333z234m456p789s11p"),
+      createScoreCalculationConfig({ agariHai }),
+    );
     expect(result.isErr()).toBe(true);
   });
 });
