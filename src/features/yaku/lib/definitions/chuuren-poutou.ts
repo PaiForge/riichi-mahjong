@@ -1,7 +1,7 @@
 import { createYaku } from "../builder";
 import type { HouraStructure, YakuDefinition } from "../../types";
 import { HouraContext } from "../../types";
-import { kindIdToSuitIndex } from "../../../../core/hai";
+import { kindIdToNumberIndex, kindIdToSuitIndex } from "../../../../core/hai";
 import { getMentsuBlocks } from "../helpers";
 
 // 各数字（1-9）の最低必要枚数: 1112345678999
@@ -16,7 +16,7 @@ const countNumbers = (hand: HouraStructure): number[] => {
   if (hand.type !== "Mentsu") return counts;
   for (const block of getMentsuBlocks(hand)) {
     for (const hai of block.hais) {
-      const num = hai % 9; // 0-8
+      const num = kindIdToNumberIndex(hai);
       counts[num] = (counts[num] ?? 0) + 1;
     }
   }
@@ -65,7 +65,7 @@ const isJunseiChuurenPoutou = (
   context: HouraContext,
 ): boolean => {
   const counts = countNumbers(hand);
-  const agariNum = context.agariHai % 9; // 手牌と同一スートであることは確認済み
+  const agariNum = kindIdToNumberIndex(context.agariHai); // 手牌と同一スートであることは確認済み
   counts[agariNum] = (counts[agariNum] ?? 0) - 1;
   return REQUIRED_COUNTS.every((required, i) => counts[i] === required);
 };

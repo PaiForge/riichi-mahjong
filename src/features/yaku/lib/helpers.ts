@@ -12,6 +12,7 @@ import { HaiType, MENTSU_INDICES } from "../../../types";
 import {
   isSuupai,
   kindIdToHaiType,
+  kindIdToNumberIndex,
   kindIdToSuitIndex,
 } from "../../../core/hai";
 import { isCompletedByAgari } from "../../../core/agari";
@@ -164,7 +165,7 @@ export const isSanshoku = (
   if (new Set(suits).size !== 3) return false;
 
   // 構成数字が一致しなければならない
-  const nums = firstHais.map((h) => h % 9);
+  const nums = firstHais.map(kindIdToNumberIndex);
   return nums[0] === nums[1] && nums[1] === nums[2];
 };
 

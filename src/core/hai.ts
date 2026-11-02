@@ -197,8 +197,16 @@ export function haiIdToKindId(id: HaiId): HaiKindId {
 export function haiKindToNumber(kind: HaiKindId): number | undefined {
   if (kindIdToHaiType(kind) === HaiType.Jihai) return undefined;
 
+  return kindIdToNumberIndex(kind) + 1;
+}
+
+/**
+ * 数牌の牌種IDから、スート内の数字インデックス（0-8。数字 1-9 に対応）を取得する
+ * 字牌かどうかは判定しないため、数牌であることを確認済みの箇所で使う
+ */
+export function kindIdToNumberIndex(kind: HaiKindId): number {
   // 数牌は各スートとも9種連続で並んでいるため、剰余で数値を導出できる
-  return (kind % 9) + 1;
+  return kind % 9;
 }
 
 /**
