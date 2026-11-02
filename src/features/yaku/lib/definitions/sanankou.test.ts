@@ -30,7 +30,6 @@ describe("三暗刻（サンアンコウ）の判定", () => {
     const context: HouraContext = {
       ...mockContextRon,
       agariHai: HaiKind.ManZu1,
-      doraMarkers: [],
     };
     const hand = createMentsuStructureFromMpsz("111m222m333p456s99s", {
       hai: "1m",
@@ -48,7 +47,6 @@ describe("三暗刻（サンアンコウ）の判定", () => {
     const context: HouraContext = {
       ...mockContextRon,
       agariHai: HaiKind.ManZu1,
-      doraMarkers: [],
     };
     const hand = createMentsuStructureFromMpsz("111m222m333m444p99s", {
       hai: "1m",
@@ -64,7 +62,6 @@ describe("三暗刻（サンアンコウ）の判定", () => {
     const context: HouraContext = {
       ...mockContextRon,
       agariHai: HaiKind.SouZu1,
-      doraMarkers: [],
     };
     const hand = createMentsuStructureFromMpsz("111m222m333m456p11s", {
       hai: "1s",

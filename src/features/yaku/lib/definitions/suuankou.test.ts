@@ -29,7 +29,6 @@ describe("四暗刻（スーアンコウ）の判定", () => {
     const context: HouraContext = {
       ...mockContextRon,
       agariHai: HaiKind.SouZu9,
-      doraMarkers: [],
     };
     const hand = createMentsuStructureFromMpsz("111m222m333m444m99s", {
       hai: "9s",
@@ -45,7 +44,6 @@ describe("四暗刻（スーアンコウ）の判定", () => {
     const context: HouraContext = {
       ...mockContextRon,
       agariHai: HaiKind.SouZu9,
-      doraMarkers: [],
       yakumanRuleConfig: { suuankouTanki: true },
     };
     const hand = createMentsuStructureFromMpsz("111m222m333m444m99s", {
@@ -62,7 +60,6 @@ describe("四暗刻（スーアンコウ）の判定", () => {
     const context: HouraContext = {
       ...mockContextTsumo,
       agariHai: HaiKind.SouZu9,
-      doraMarkers: [],
       yakumanRuleConfig: { suuankouTanki: true },
     };
     const hand = createMentsuStructureFromMpsz("111m222m333m444m99s", {
@@ -80,7 +77,6 @@ describe("四暗刻（スーアンコウ）の判定", () => {
     const context: HouraContext = {
       ...mockContextTsumo,
       agariHai: HaiKind.ManZu1,
-      doraMarkers: [],
       yakumanRuleConfig: { suuankouTanki: true },
     };
     const hand = createMentsuStructureFromMpsz("111m222m333m444m99s", {
@@ -98,7 +94,6 @@ describe("四暗刻（スーアンコウ）の判定", () => {
     const context: HouraContext = {
       ...mockContextRon,
       agariHai: HaiKind.ManZu1,
-      doraMarkers: [],
     };
     const hand = createMentsuStructureFromMpsz("111m222m333m444m99s", {
       hai: "1m",
