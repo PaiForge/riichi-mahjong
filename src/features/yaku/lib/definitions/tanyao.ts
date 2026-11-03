@@ -1,19 +1,17 @@
 import { isYaochu } from "../../../../core/hai";
 import { createYaku } from "../builder";
+import { getHaiBlocks } from "../helpers";
 import type { HouraStructure, YakuDefinition } from "../../types";
 
+/**
+ * 断幺九は牌の構成だけで決まる役なので、面子手と七対子のどちらでも成立する。
+ * 国士無双は幺九牌だけの形なので対象外（ブロック構造を持たない）。
+ */
 const checkTanyao = (hand: HouraStructure): boolean => {
-  if (hand.type !== "Mentsu") return false;
+  const blocks = getHaiBlocks(hand);
+  if (blocks === undefined) return false;
 
-  // 雀頭のチェック
-  if (isYaochu(hand.jantou.hais[0])) return false;
-
-  // 面子のチェック
-  for (const mentsu of hand.fourMentsu) {
-    if (mentsu.hais.some(isYaochu)) return false;
-  }
-
-  return true;
+  return blocks.every((block) => !block.hais.some(isYaochu));
 };
 
 export const tanyaoDefinition: YakuDefinition = createYaku("Tanyao", {
