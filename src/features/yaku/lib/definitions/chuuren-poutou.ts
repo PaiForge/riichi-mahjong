@@ -38,6 +38,12 @@ const checkChuurenPoutou = (
     return false;
   }
 
+  // 九蓮宝燈は 1112345678999 + 1 枚の 14 枚で完成する形なので、槓子（暗槓を含む）が
+  // あると成立しない。暗槓は門前扱いのため isMenzen では弾けない
+  if (hand.fourMentsu.some((mentsu) => mentsu.type === "Kantsu")) {
+    return false;
+  }
+
   const allHais = getMentsuBlocks(hand).flatMap((block) => block.hais);
   const firstHai = allHais[0];
   if (firstHai === undefined) return false;
