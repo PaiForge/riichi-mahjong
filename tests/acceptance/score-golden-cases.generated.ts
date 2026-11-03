@@ -1,6 +1,6 @@
 // このファイルは tools/score-cases/freeze.ts が生成する。手で編集しないこと。
 // 生成元: generate.ts のシード 1・50000 件を Python mahjong 1.4.0 と突き合わせ、
-// 一致した 49510 件から分類ごとに 1 件ずつ 7211 件を抽出した。
+// 一致した 50000 件から分類ごとに 1 件ずつ 7220 件を抽出した。
 // 再生成の手順は docs/testing-policy.md を参照。
 
 import type { ScoreGoldenCase } from "./score-golden-types";
@@ -32,6 +32,7 @@ export const SCORE_GOLDEN_CASES: readonly ScoreGoldenCase[] = [
   ["11123777p333s111z", 9, false, "Pei", "Sha", [0], ["Sanankou:2",2,50,3200], ""],
   ["123p11122233z(4444z)", 28, false, "Ton", "Pei", [7,23], ["Shousuushii:13",null,null,32000], ""],
   ["345888m44p333456s", 12, false, "Nan", "Pei", [20], ["Tanyao:1",2,40,2600], ""],
+  ["556677m3366p2288s", 11, false, "Nan", "Pei", [30], ["Chiitoitsu:2,Tanyao:1",3,25,3200], ""],
   ["22234455556678s", 22, true, "Sha", "Nan", [13], ["Chinitsu:6,MenzenTsumo:1,Tanyao:1",8,30,16000], ""],
   ["678m22678p678s111z", 25, true, "Nan", "Sha", [3], ["MenzenTsumo:1,SanshokuDoujun:2",3,30,4000], ""],
   ["22334445666688p", 11, false, "Ton", "Pei", [19], ["Chinitsu:6,Iipeikou:1,Tanyao:1",8,40,16000], ""],
@@ -144,6 +145,7 @@ export const SCORE_GOLDEN_CASES: readonly ScoreGoldenCase[] = [
   ["455667789m55p123s", 5, false, "Ton", "Pei", [15], ["Pinfu:1",1,30,1000], ""],
   ["111999m111p99s[1+11s]", 8, true, "Ton", "Sha", [31], ["Chinroutou:13",null,null,32000], ""],
   ["12222344678m111z", 27, false, "Sha", "Nan", [7], ["Honitsu:3",3,40,5200], ""],
+  ["2233m66p44556677s", 1, true, "Ton", "Pei", [1], ["Chiitoitsu:2,MenzenTsumo:1,Tanyao:1",6,25,12000], ""],
   ["33m337788p223344z", 2, false, "Nan", "Ton", [29], ["Chiitoitsu:2",4,25,9600], ""],
   ["11112233567p(4444p)", 9, true, "Ton", "Sha", [25,14], ["Chinitsu:6,Iipeikou:1,MenzenTsumo:1",9,40,16000], ""],
   ["34556666778999s", 26, true, "Ton", "Ton", [8], ["Chinitsu:6,MenzenTsumo:1",7,30,18000], ""],
@@ -192,6 +194,7 @@ export const SCORE_GOLDEN_CASES: readonly ScoreGoldenCase[] = [
   ["12222366s[4-44z](5555s)", 19, true, "Ton", "Pei", [14,8], ["Honitsu:2,Jikaze:1",3,50,6400], ""],
   ["11134555566789p", 11, true, "Ton", "Ton", [27], ["Chinitsu:6,MenzenTsumo:1",7,40,18000], ""],
   ["11678m234667788p", 5, true, "Ton", "Pei", [27], ["Iipeikou:1,MenzenTsumo:1,Pinfu:1",3,20,2700], ""],
+  ["88m4488p22557788s", 22, true, "Ton", "Sha", [20], ["Chiitoitsu:2,MenzenTsumo:1,Tanyao:1",4,25,6400], ""],
   ["44m444777p999s666z", 12, false, "Nan", "Nan", [19], ["Hatsu:1,Sanankou:2,Toitoi:2",5,60,8000], ""],
   ["77z(7777s){6-666^z}[3-33s][7-89p]", 33, true, "Ton", "Ton", [7,31,10], ["Hatsu:1",5,60,12000], ""],
   ["99s(9999p)(1111p)(1111s)(1111m)", 26, false, "Ton", "Sha", [5,10,8,30,5], ["Chinroutou:13,Suuankou:13,Suukantsu:13",null,null,96000], "Y"],
@@ -606,6 +609,7 @@ export const SCORE_GOLDEN_CASES: readonly ScoreGoldenCase[] = [
   ["234678m55577z(6666z)", 31, true, "Nan", "Nan", [22,33], ["Haku:1,Hatsu:1,Honitsu:3,MenzenTsumo:1,Shousangen:2",11,70,24000], ""],
   ["678m567p22666s555z", 13, true, "Ton", "Nan", [1], ["Haku:1,MenzenTsumo:1",2,40,2700], ""],
   ["666m22999s[9+99p](7777s)", 26, true, "Nan", "Ton", [26,33], ["Sanankou:2,Toitoi:2",4,60,12000], ""],
+  ["22334455p224455s", 10, true, "Ton", "Ton", [4], ["Chiitoitsu:2,MenzenTsumo:1,Tanyao:1",4,25,9600], ""],
   ["11333666789m555z", 8, false, "Ton", "Ton", [4], ["Haku:1,Honitsu:3,Sanankou:2",9,50,24000], ""],
   ["22667788m666777z", 32, false, "Ton", "Sha", [2], ["Chun:1,Hatsu:1,Honitsu:3,Iipeikou:1",6,50,12000], ""],
   ["333m678p11z[3=33p][3+33s]", 16, false, "Nan", "Pei", [2], ["SanshokuDoukou:2",2,30,2000], ""],
@@ -744,6 +748,7 @@ export const SCORE_GOLDEN_CASES: readonly ScoreGoldenCase[] = [
   ["334455m234p66678s", 2, true, "Nan", "Ton", [21], ["Iipeikou:1,MenzenTsumo:1,Pinfu:1,Tanyao:1",4,20,7800], ""],
   ["123456789p22555z", 28, false, "Pei", "Sha", [32], ["Haku:1,Honitsu:3,Ikkitsuukan:2",6,40,12000], ""],
   ["789m789p789s22z(1111m)", 15, true, "Ton", "Sha", [4,7], ["Honchan:2,MenzenTsumo:1,SanshokuDoujun:2",6,60,12000], ""],
+  ["4488m55667788p77s", 24, false, "Ton", "Nan", [15], ["Chiitoitsu:2,Tanyao:1",5,25,8000], ""],
   ["55p123456s[7-89s](4444p)", 20, true, "Ton", "Ton", [32,27], ["Ikkitsuukan:1",1,40,2100], ""],
   ["33m567s[9+99m](9999p)[9-99s]", 2, false, "Ton", "Nan", [33,2], ["SanshokuDoukou:2",2,70,4500], ""],
   ["33456s[5-67s][4=44z][5-67s]", 23, false, "Nan", "Ton", [33], ["Honitsu:2",2,30,2900], ""],
@@ -1059,6 +1064,7 @@ export const SCORE_GOLDEN_CASES: readonly ScoreGoldenCase[] = [
   ["789m11178999s666z", 26, false, "Nan", "Nan", [15], ["Hatsu:1,Honchan:2",3,50,6400], ""],
   ["999m11s[6-666z][1-23p][7-89m]", 8, false, "Nan", "Nan", [13,29], ["Hatsu:1,Honchan:1",2,40,2600], ""],
   ["11133444555777z", 33, false, "Ton", "Nan", [32], ["Tsuuiisou:13",null,null,32000], ""],
+  ["44m6677p44556688s", 23, false, "Ton", "Ton", [25], ["Chiitoitsu:2,Tanyao:1",3,25,4800], ""],
   ["55p222s[8-88s][9+99p]{3-333^m}", 19, false, "Pei", "Nan", [18,4], ["Toitoi:2",5,40,8000], ""],
   ["11m334455p111z[4-56p]", 11, true, "Ton", "Ton", [16], ["Bakaze:1,Jikaze:1",2,30,3000], "W"],
   ["555p55566677z[8-88m]", 31, false, "Ton", "Ton", [25], ["Haku:1,Hatsu:1,Shousangen:2,Toitoi:2",6,40,18000], ""],
@@ -1125,6 +1131,7 @@ export const SCORE_GOLDEN_CASES: readonly ScoreGoldenCase[] = [
   ["11122z[5=55z][9+999m]{7-777^z}", 28, true, "Nan", "Nan", [22,9,25], ["Chun:1,Haku:1,Honitsu:2,Honroutou:2,Toitoi:2",8,80,16000], "W"],
   ["44m111z[2-22z](3333z)[4=44z]", 27, false, "Ton", "Pei", [32,28], ["Daisuushii:13",null,null,32000], ""],
   ["456m66s555666777z", 31, true, "Ton", "Ton", [27], ["Daisangen:13",null,null,48000], ""],
+  ["2244556688m3344p", 12, false, "Nan", "Ton", [11], ["Chiitoitsu:2,Tanyao:1",5,25,12000], ""],
   ["33445556667s(8888s)", 21, true, "Ton", "Ton", [15,27], ["Chinitsu:6,Iipeikou:1,MenzenTsumo:1,Tanyao:1",9,40,24000], ""],
   ["99m999s555666z[9=99p]", 32, false, "Ton", "Ton", [0], ["Haku:1,Hatsu:1,Honroutou:2,Toitoi:2",6,50,18000], ""],
   ["999m99p777z[9-999s][2-22z]", 8, true, "Nan", "Sha", [18,7], ["Bakaze:1,Chun:1,Honroutou:2,Toitoi:2",9,60,16000], ""],
@@ -1816,6 +1823,7 @@ export const SCORE_GOLDEN_CASES: readonly ScoreGoldenCase[] = [
   ["222666m77p888s333z", 29, false, "Nan", "Ton", [0], ["Sanankou:2,Toitoi:2",7,50,18000], ""],
   ["234556667778m33z", 7, false, "Ton", "Ton", [20], ["Honitsu:3,Iipeikou:1,Pinfu:1",5,30,12000], ""],
   ["789s44z[1-23s][4-56s][6-78s]", 30, true, "Ton", "Nan", [26], ["Honitsu:2,Ikkitsuukan:1",4,30,7900], ""],
+  ["22m4488p22335577s", 20, true, "Ton", "Ton", [18], ["Chiitoitsu:2,MenzenTsumo:1,Tanyao:1",6,25,18000], ""],
   ["33344m333s555z(3333p)", 20, false, "Nan", "Pei", [17,0], ["Haku:1,Sanankou:2,SanshokuDoukou:2,Toitoi:2",7,60,12000], ""],
   ["44455667778999s", 22, true, "Nan", "Ton", [21], ["Chinitsu:6,Iipeikou:1,MenzenTsumo:1",10,30,24000], ""],
   ["11133355789p(6666p)", 9, true, "Ton", "Nan", [20,23], ["Chinitsu:6,MenzenTsumo:1,Sanankou:2",9,50,16000], ""],
@@ -7217,4 +7225,5 @@ export const SCORE_GOLDEN_CASES: readonly ScoreGoldenCase[] = [
   ["777m44p222z[4-44z][1+11m]", 6, true, "Pei", "Nan", [1], ["Bakaze:1,Jikaze:1,Toitoi:2",4,50,8000], ""],
   ["345m234p11456s111z", 27, true, "Ton", "Ton", [20], ["Bakaze:1,Jikaze:1,MenzenTsumo:1",4,30,11700], "W"],
   ["34566667778m(5555z)", 7, false, "Nan", "Ton", [9,33], ["Haku:1,Honitsu:3",8,70,24000], ""],
+  ["11166m111567p111s", 9, false, "Pei", "Ton", [12], ["SanshokuDoukou:2",3,50,9600], ""],
 ];
