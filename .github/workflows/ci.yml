@@ -40,13 +40,9 @@ jobs:
       - name: Test
         run: pnpm test
 
-      # 受け入れテスト（Python mahjong ライブラリとの相互検証）。
-      # 参照実装は Docker イメージ riichi-mahjong-verifier 上で動かす。
-      # 初回実行時にテスト側が docker/Dockerfile.verification から自動ビルドするが、
-      # ログを分かりやすくするため事前に明示的にビルドしておく。
-      - name: Build verifier image
-        run: docker build -t riichi-mahjong-verifier -f docker/Dockerfile.verification .
-
+      # 受け入れテスト。参照実装（Python mahjong）と突き合わせて凍結した期待値
+      # （tests/acceptance/score-golden-cases.generated.ts）と比較するだけなので
+      # Docker は不要。期待値の再生成手順は docs/testing-policy.md を参照
       - name: Acceptance test
         run: pnpm test:acceptance
 
