@@ -1,4 +1,4 @@
-import type { HaiKindId } from "../types";
+import type { CompletedMentsu, HaiCode, HaiId, HaiKindId } from "../types";
 import { haiKindToNumber, isSuupai, kindIdToHaiType } from "./hai";
 import { isTuple2, isTuple3, isTuple4 } from "../utils/assertions";
 
@@ -92,4 +92,14 @@ export function isValidTatsu(kindIds: readonly HaiKindId[]): boolean {
   const diff = Math.abs(numA - numB);
   // 差が1 (ペンチャン/リャンメン) または 2 (カンチャン) ならOK
   return diff === 1 || diff === 2;
+}
+
+/**
+ * 暗槓かどうかを判定する。
+ * 副露情報（`furo`）を持たない槓子を暗槓とみなす（現状のデータ構造における定義）。
+ */
+export function isAnkan<T extends HaiCode | HaiId>(
+  mentsu: CompletedMentsu<T>,
+): boolean {
+  return mentsu.type === "Kantsu" && mentsu.furo === undefined;
 }

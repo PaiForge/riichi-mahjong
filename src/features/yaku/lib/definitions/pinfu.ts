@@ -1,7 +1,6 @@
-import { HaiKind, type HaiKindId } from "../../../../types";
-
 import type { HouraStructure, HouraContext, YakuDefinition } from "../../types";
 import type { Shuntsu } from "../../../../types";
+import { isSangenpai } from "../../../../core/hai";
 import { classifyMachi } from "../../../../core/machi";
 import { createYaku } from "../builder";
 
@@ -17,15 +16,12 @@ const checkPinfu: (hand: HouraStructure, context: HouraContext) => boolean = (
   // 三元牌、場風、自風が含まれていないことを確認
   const jantouKind = hand.jantou.hais[0];
 
-  const yakuhaiList: HaiKindId[] = [
-    HaiKind.Haku,
-    HaiKind.Hatsu,
-    HaiKind.Chun,
-    context.bakaze,
-    context.jikaze,
-  ];
+  const isYakuhaiJantou =
+    isSangenpai(jantouKind) ||
+    jantouKind === context.bakaze ||
+    jantouKind === context.jikaze;
 
-  if (yakuhaiList.includes(jantouKind)) return false;
+  if (isYakuhaiJantou) return false;
 
   // 3. 全て順子であること
   if (!hand.fourMentsu.every((m): m is Shuntsu => m.type === "Shuntsu"))

@@ -48,6 +48,16 @@ describe("九蓮宝燈（チューレンポートー）の判定", () => {
     expect(chuurenPoutouDefinition.getHansu(hand, mockContextOpen)).toBe(0);
   });
 
+  it("暗槓を含む場合は不成立（門前でも 14 枚の形にならない）", () => {
+    // 111m 234m 567m 88m (9999m): 数字の出現数は 1112345678999 を満たすが槓子を含む
+    const hand = createMentsuStructureFromMpsz("111m234m567m88m(9999m)");
+
+    expect(chuurenPoutouDefinition.isSatisfied(hand, mockContextMenzen)).toBe(
+      false,
+    );
+    expect(chuurenPoutouDefinition.getHansu(hand, mockContextMenzen)).toBe(0);
+  });
+
   it("清一色でない場合は不成立", () => {
     // 111m 234m 567m 888p 99p (筒子が混ざる、しかし面子手として成立する形)
     const hand = createMentsuStructureFromMpsz("111m234m567m888p99p");

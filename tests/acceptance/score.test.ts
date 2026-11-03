@@ -1,35 +1,33 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   calculateScoreForTehai,
   getPaymentTotal,
+  type RuleConfig,
   type ScoreCalculationConfig,
 } from "../../src/features/score";
 import { createTehai, unwrapOrThrow } from "../../src/utils/test-helpers";
-import { HaiKind, type HaiKindId } from "../../src/types";
-import {
-  ensureVerifierImage,
-  runReferenceVerifier,
-} from "./reference-verifier";
-
-// 現状は門前手のみテストするため、mpsz文字列 (例: "123m456p...") で十分です。
-// createTehai の mpsz 形式は mahjong ライブラリの one_line_string_to_136_array ("123m") と互換性があります。
+import { HaiKind, type HaiKindId, type Kazehai } from "../../src/types";
 
 // ============================================================================
 // テストケース定義
 // ============================================================================
-// 各ケースの `expected` は本ライブラリが返すべき飜数・符・支払い合計です。
-// 期待値との一致 (Primary) と、参照実装 (Python mahjong) の結果との一致 (Secondary) の
-// 両方を検証します。参照実装は手牌 13 枚 (`tehai`) + 和了牌 (`agariStr`) を受け取ります。
+// 各ケースの `expected` は符の内訳と役を手で積み上げた飜数・符・支払い合計です。
+// 網羅的な期待値は参照実装 (Python mahjong) と突き合わせて凍結した
+// score-golden.test.ts が持ち、このファイルは「期待値の根拠を人が読める」代表例と、
+// 参照実装では検証できないルール設定の分岐を押さえます。
 interface ScoreCase {
   description: string;
-  /** 和了牌を除く 13 枚 (MPSZ) */
+  /** 和了牌を除く 13 枚 (拡張 MPSZ) */
   tehai: string;
   agariHai: HaiKindId;
   agariStr: string;
   doraMarkers: HaiKindId[];
-  doraStr: string[];
   isTsumo: boolean;
   isOya: boolean;
+  /** 場風（省略時は東） */
+  bakaze?: Kazehai;
+  /** ルール差分設定（省略時は既定ルール） */
+  ruleConfig?: RuleConfig;
   expected: {
     han: number;
     fu: number;
@@ -45,7 +43,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.PinZu4,
     agariStr: "4p",
     doraMarkers: [HaiKind.ManZu1],
-    doraStr: ["1m"],
     isTsumo: true,
     isOya: false,
     // 子ツモ 3飜20符: 700/1300
@@ -57,7 +54,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.SouZu3,
     agariStr: "3s",
     doraMarkers: [HaiKind.SouZu9],
-    doraStr: ["9s"],
     isTsumo: false,
     isOya: false,
     // 備考: 234m 456m 678m 234p 3s単騎待ち -> 40符
@@ -69,7 +65,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.Haku, // 5z
     agariStr: "5z",
     doraMarkers: [HaiKind.PinZu1],
-    doraStr: ["1p"],
     isTsumo: true,
     isOya: false,
     // 子ツモ 満貫: 2000/4000
@@ -84,7 +79,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.Haku, // 5z
     agariStr: "5z",
     doraMarkers: [],
-    doraStr: [],
     isTsumo: false,
     isOya: true,
     expected: { han: 1, fu: 40, total: 2000 },
@@ -97,7 +91,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.PinZu1,
     agariStr: "1p",
     doraMarkers: [],
-    doraStr: [],
     isTsumo: false,
     isOya: true,
     expected: { han: 2, fu: 40, total: 3900 },
@@ -110,7 +103,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.PinZu1,
     agariStr: "1p",
     doraMarkers: [],
-    doraStr: [],
     isTsumo: true,
     isOya: false,
     // 子ツモ 2飜40符: 700/1300
@@ -124,7 +116,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.SouZu1,
     agariStr: "1s",
     doraMarkers: [],
-    doraStr: [],
     isTsumo: false,
     isOya: false,
     expected: { han: 1, fu: 30, total: 1000 },
@@ -145,7 +136,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.ManZu5,
     agariStr: "5m",
     doraMarkers: [HaiKind.ManZu8],
-    doraStr: ["8m"],
     isTsumo: false,
     isOya: false,
     expected: { han: 2, fu: 30, total: 2000 },
@@ -158,7 +148,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.ManZu2,
     agariStr: "2m",
     doraMarkers: [],
-    doraStr: [],
     isTsumo: false,
     isOya: false,
     expected: { han: 1, fu: 30, total: 1000 },
@@ -172,7 +161,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.ManZu5,
     agariStr: "5m",
     doraMarkers: [],
-    doraStr: [],
     isTsumo: false,
     isOya: false,
     expected: { han: 3, fu: 60, total: 7700 },
@@ -186,7 +174,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.ManZu2,
     agariStr: "2m",
     doraMarkers: [],
-    doraStr: [],
     isTsumo: false,
     isOya: false,
     expected: { han: 1, fu: 50, total: 1600 },
@@ -199,7 +186,6 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.ManZu1,
     agariStr: "1m",
     doraMarkers: [],
-    doraStr: [],
     isTsumo: false,
     isOya: false,
     expected: { han: 2, fu: 60, total: 3900 },
@@ -211,123 +197,93 @@ const CASES: ScoreCase[] = [
     agariHai: HaiKind.ManZu3,
     agariStr: "3m",
     doraMarkers: [],
-    doraStr: [],
     isTsumo: false,
     isOya: false,
     expected: { han: 1, fu: 30, total: 1000 },
   },
+  // --------------------------------------------------------------------------
+  // ルール設定の分岐（参照実装では検証できない側）
+  //
+  // 参照実装は連風牌の雀頭を常に 4 符、複数の役満を常に合算するため、凍結した
+  // ゴールデンケースはその設定での値になっている。既定ルール（2 符・合算なし）の
+  // 側はここで代表例を手計算で押さえる。
+  // --------------------------------------------------------------------------
+  {
+    description:
+      "親 門前 連風牌（東）の雀頭は既定ルールでは2符 役牌（中）・ロン 1飜40符",
+    tehai: "23m456p789s777z11z", // 13枚. 4m を 234m に入れる両面。
+    // 20(副底) + 10(門前ロン) + 8(777z 暗刻) + 2(連風牌雀頭) = 40 -> 40符
+    agariHai: HaiKind.ManZu4,
+    agariStr: "4m",
+    doraMarkers: [],
+    isTsumo: false,
+    isOya: true,
+    expected: { han: 1, fu: 40, total: 2000 },
+  },
+  {
+    description:
+      "親 門前 連風牌（東）の雀頭は doubleWindJantouFu=4 で4符 役牌（中）・ロン 1飜50符",
+    tehai: "23m456p789s777z11z",
+    // 20(副底) + 10(門前ロン) + 8(777z 暗刻) + 4(連風牌雀頭) = 42 -> 50符
+    agariHai: HaiKind.ManZu4,
+    agariStr: "4m",
+    doraMarkers: [],
+    isTsumo: false,
+    isOya: true,
+    ruleConfig: { doubleWindJantouFu: 4 },
+    expected: { han: 1, fu: 50, total: 2400 },
+  },
+  {
+    description:
+      "子 副露 大三元 + 字一色 は既定ルールでは役満1つ分・ロン 32000点",
+    tehai: "555z666z777z2z[1=11z]", // 13枚相当. 2z 単騎。ポンがあるので四暗刻は付かない。
+    // 20(副底) + 8x3(字牌の暗刻) + 4(字牌の明刻) + 2(自風の雀頭) + 2(単騎) = 52 -> 60符
+    agariHai: HaiKind.Nan,
+    agariStr: "2z",
+    doraMarkers: [],
+    isTsumo: false,
+    isOya: false,
+    expected: { han: 26, fu: 60, total: 32000 },
+  },
+  {
+    description:
+      "子 副露 大三元 + 字一色 は fukugouYakuman で役満2つ分・ロン 64000点",
+    tehai: "555z666z777z2z[1=11z]",
+    agariHai: HaiKind.Nan,
+    agariStr: "2z",
+    doraMarkers: [],
+    isTsumo: false,
+    isOya: false,
+    ruleConfig: { fukugouYakuman: true },
+    expected: { han: 26, fu: 60, total: 64000 },
+  },
 ];
 // ============================================================================
 
-interface ReferenceInput {
-  id: string;
-  tehai: string;
-  agariHai: string;
-  doraMarkers: string[];
-  isTsumo: boolean;
-  isOya: boolean;
-  bakaze: "Ton";
-  jikaze: "Ton" | "Nan";
-}
-
-interface ReferenceResult {
-  id: string;
-  han?: number;
-  fu?: number;
-  cost?: {
-    main: number;
-    additional: number;
-  };
-  error?: string | null;
-}
-
-const caseId = (index: number): string => `case_${index}`;
-
-/**
- * 参照実装の cost (main / additional) から支払い合計を求める。
- * mahjong ライブラリの cost は、ツモなら親の支払いが main・子の支払いが additional、
- * ロンなら放銃者の支払いが main に入る。
- */
-function toReferenceTotal(
-  cost: Readonly<{ main: number; additional: number }>,
-  c: Readonly<ScoreCase>,
-): number {
-  if (!c.isTsumo) return cost.main;
-  // 親ツモ: 子の支払い * 3 / 子ツモ: main (親) + additional (子) * 2
-  return c.isOya ? cost.main * 3 : cost.main + cost.additional * 2;
-}
-
-describe("受け入れテスト: 点数計算 (vs Python mahjong)", () => {
-  let referenceResults: ReferenceResult[] = [];
-
-  beforeAll(() => {
-    // 参照実装が動かない場合は throw し、このファイルの全ケースを失敗させる
-    ensureVerifierImage();
-
-    const inputs: ReferenceInput[] = CASES.map((c, index) => ({
-      id: caseId(index),
-      tehai: c.tehai,
-      agariHai: c.agariStr,
-      doraMarkers: c.doraStr,
-      isTsumo: c.isTsumo,
-      isOya: c.isOya,
-      bakaze: "Ton",
-      jikaze: c.isOya ? "Ton" : "Nan",
-    }));
-    referenceResults = runReferenceVerifier<ReferenceResult>(
-      "verify_score.py",
-      inputs,
-    );
-  });
-
-  CASES.forEach((c, index) => {
+describe("受け入れテスト: 点数計算の代表例", () => {
+  CASES.forEach((c) => {
     it(`${c.description} -> ${c.expected.total}点`, () => {
-      // 1. 設定オブジェクトの構築
       const config: ScoreCalculationConfig = {
         agariHai: c.agariHai,
         isTsumo: c.isTsumo,
         jikaze: c.isOya ? HaiKind.Ton : HaiKind.Nan,
-        bakaze: HaiKind.Ton,
+        bakaze: c.bakaze ?? HaiKind.Ton,
         doraMarkers: c.doraMarkers,
+        ...(c.ruleConfig ? { ruleConfig: c.ruleConfig } : {}),
       };
 
-      // 2. 手牌のパース
       // calculateScoreForTehai は和了牌を含む 14 枚 (Tehai14) を受け取るため、
       // 13 枚の手牌文字列に和了牌を連結して作成する。
       const tehai14 = createTehai(c.tehai + c.agariStr);
 
-      // 3. 点数の計算 (統合APIを使用)
       const score = unwrapOrThrow(calculateScoreForTehai(tehai14, config));
-      const localTotal = getPaymentTotal(score.payment);
 
-      // 4. 定義された期待値との検証 (Primary)
       expect(score.han, "飜数が期待値と異なります").toBe(c.expected.han);
       expect(score.fu, "符が期待値と異なります").toBe(c.expected.fu);
-      expect(localTotal, "支払い合計が期待値と異なります").toBe(
-        c.expected.total,
-      );
-
-      // 5. Pythonリファレンス実装とのクロスチェック (Secondary)
-      const ref = referenceResults.find((r) => r.id === caseId(index));
-      if (!ref) {
-        throw new Error(`参照実装の結果が見つかりません (${c.description})`);
-      }
-      if (ref.error) {
-        throw new Error(`参照実装エラー (${c.description}): ${ref.error}`);
-      }
-      if (ref.han === undefined || ref.fu === undefined || !ref.cost) {
-        throw new Error(
-          `参照実装の結果が不完全です (${c.description}): ${JSON.stringify(ref)}`,
-        );
-      }
-      const refTotal = toReferenceTotal(ref.cost, c);
       expect(
-        { han: ref.han, fu: ref.fu, total: refTotal },
-        "参照実装の結果が期待値と異なります。テストデータまたは検証スクリプトを確認してください",
-      ).toEqual(c.expected);
-      expect(score.han, "飜数が参照実装と異なります").toBe(ref.han);
-      expect(score.fu, "符が参照実装と異なります").toBe(ref.fu);
-      expect(localTotal, "支払い合計が参照実装と異なります").toBe(refTotal);
+        getPaymentTotal(score.payment),
+        "支払い合計が期待値と異なります",
+      ).toBe(c.expected.total);
     });
   });
 });

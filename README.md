@@ -33,12 +33,44 @@ if (parsed.isOk()) {
 }
 ```
 
+## 手牌の検証 (Tehai Validation)
+
+役判定・点数計算などの公開 API は、手牌を `Tehai13`（13枚）/ `Tehai14`（14枚）型で受け取ります。
+これらは枚数と牌の整合性（同種4枚以下・物理牌 ID の重複なし）を**検証済み**であることを表す型で、
+受け取った API は入力を再検証しません。パースや変換で得た `Tehai` は、`validateTehai13` /
+`validateTehai14`（`Result` を返す）か `isTehai13` / `isTehai14`（型ガード）を通してから渡してください。
+
+```ts
+import {
+  parseMpsz,
+  tehaiToHaiKindId,
+  validateTehai14,
+  calculateScoreForTehai,
+  HaiKind,
+} from "@pai-forge/riichi-mahjong";
+
+const result = parseMpsz("123m456p789s11z222z")
+  .map(tehaiToHaiKindId)
+  .andThen(validateTehai14) // 枚数・整合性の検証。以降は Tehai14 として扱える
+  .andThen((tehai) =>
+    calculateScoreForTehai(tehai, {
+      agariHai: HaiKind.Nan,
+      bakaze: HaiKind.Ton,
+      jikaze: HaiKind.Nan,
+      isTsumo: false,
+      doraMarkers: [],
+    }),
+  );
+```
+
+例外として `calculateShanten` は後方互換のため入力を再検証し、`Result` を返します。
+
 ## 前提条件 (Prerequisites)
 
 開発やテスト実行には以下のツールが必要です。
 
 - **Node.js**: v20.0.0 以上
-- **Docker**: 受け入れテスト（リファレンス実装との比較）を実行する場合は必要
+- **Docker**: 受け入れテストの期待値を再生成する場合（参照実装を動かす場合）のみ必要。テストの実行には不要
 
 ## セットアップ (Setup)
 
@@ -64,26 +96,14 @@ npx vitest src
 
 ### 受け入れテスト (Acceptance Tests)
 
-Pythonの [`mahjong`](https://github.com/MahjongRepository/mahjong) ライブラリをリファレンス実装として使用し、計算結果の相互検証を行います。
-リファレンス実装は Docker イメージ `riichi-mahjong-verifier` 上で実行するため、ホストに Python は不要です。
-イメージが無い場合は初回実行時に `docker/Dockerfile.verification` から自動的にビルドされます。
-Docker が利用できない場合、受け入れテストはスキップされずに失敗します。
+点数計算の結果を、Python の [`mahjong`](https://github.com/MahjongRepository/mahjong) ライブラリ（参照実装）と突き合わせて凍結した期待値（ゴールデンケース）と比較します。
+期待値はリポジトリに含まれているため、テストの実行に Docker や Python は不要です。
 
 ```bash
 npm run test:acceptance
 ```
 
-イメージを手動でビルドする場合:
-
-```bash
-docker build -t riichi-mahjong-verifier -f docker/Dockerfile.verification .
-```
-
-特定のテストファイルのみを実行する場合:
-
-```bash
-npx vitest run tests/acceptance/shanten.test.ts
-```
+期待値を再生成する場合（和了形の生成 → 参照実装での計算 → 突き合わせ → 凍結）は Docker が必要です。手順は [docs/testing-policy.md](docs/testing-policy.md) を参照してください。
 
 詳細は [docs/testing-policy.md](docs/testing-policy.md) を参照してください。
 

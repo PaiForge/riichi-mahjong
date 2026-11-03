@@ -7,11 +7,12 @@ import type {
   Toitsu,
 } from "../types";
 import { type HouraContext } from "../types";
-import type { CompletedMentsu, HaiKindId, MentsuIndex } from "../../../types";
-import { HaiType } from "../../../types";
+import type { CompletedMentsu, HaiKindId } from "../../../types";
+import { HaiType, MENTSU_INDICES } from "../../../types";
 import {
   isSuupai,
   kindIdToHaiType,
+  kindIdToNumberIndex,
   kindIdToSuitIndex,
 } from "../../../core/hai";
 import { isCompletedByAgari } from "../../../core/agari";
@@ -51,6 +52,17 @@ export const extractTriplets = (
 };
 
 /**
+ * 手牌枠から槓子を抽出する。
+ * 面子手以外の場合は空配列を返す。
+ */
+export const extractKantsu = (hand: HouraStructure): readonly Kantsu[] => {
+  if (hand.type !== "Mentsu") {
+    return [];
+  }
+  return hand.fourMentsu.filter((m): m is Kantsu => m.type === "Kantsu");
+};
+
+/**
  * 手牌の刻子・槓子のうち、暗刻の数をカウントする
  * 四暗刻・三暗刻などの判定に使用
  *
@@ -67,8 +79,7 @@ export const countAnkou = (
     return 0;
   }
 
-  const indices: readonly MentsuIndex[] = [0, 1, 2, 3];
-  return indices.filter((index) => {
+  return MENTSU_INDICES.filter((index) => {
     const mentsu = hand.fourMentsu[index];
     if (mentsu.type === "Shuntsu" || mentsu.furo) return false;
     return context.isTsumo === true || !isCompletedByAgari(hand, index);
@@ -154,7 +165,7 @@ export const isSanshoku = (
   if (new Set(suits).size !== 3) return false;
 
   // 構成数字が一致しなければならない
-  const nums = firstHais.map((h) => h % 9);
+  const nums = firstHais.map(kindIdToNumberIndex);
   return nums[0] === nums[1] && nums[1] === nums[2];
 };
 

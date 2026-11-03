@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { detectYaku } from "./index";
 import {
+  createDetectYakuConfig,
+  createDetectYakuConfigWithAgari,
   createTehai,
   getHaiKindId,
-  createDetectYakuConfig,
 } from "../../utils/test-helpers";
 import { HaiKind } from "../../types";
 
@@ -52,10 +53,7 @@ describe("手牌からの役判定 (detectYaku) - 統合テスト", () => {
       // 東場・南家: 111z 234m 456p 789s 11p
       const hand = createTehai("111z234m456p789s11p");
 
-      const result = detectYaku(
-        hand,
-        createDetectYakuConfig({ agariHai: getHaiKindId("4m") }),
-      );
+      const result = detectYaku(hand, createDetectYakuConfigWithAgari("4m"));
 
       expect(result).toContainEqual(["Bakaze", 1]);
       expect(result).not.toContainEqual(expect.arrayContaining(["Jikaze"]));
@@ -67,10 +65,7 @@ describe("手牌からの役判定 (detectYaku) - 統合テスト", () => {
 
       const result = detectYaku(
         hand,
-        createDetectYakuConfig({
-          agariHai: getHaiKindId("4m"),
-          jikaze: HaiKind.Ton,
-        }),
+        createDetectYakuConfigWithAgari("4m", { jikaze: HaiKind.Ton }),
       );
 
       expect(result).toContainEqual(["Bakaze", 1]);
@@ -81,10 +76,7 @@ describe("手牌からの役判定 (detectYaku) - 統合テスト", () => {
       // 東場・南家で 333z（西）のみ。他に役が無いので役なし
       const hand = createTehai("333z234m456p789s11p");
 
-      const result = detectYaku(
-        hand,
-        createDetectYakuConfig({ agariHai: getHaiKindId("4m") }),
-      );
+      const result = detectYaku(hand, createDetectYakuConfigWithAgari("4m"));
 
       expect(result).toEqual([]);
     });
@@ -93,10 +85,7 @@ describe("手牌からの役判定 (detectYaku) - 統合テスト", () => {
       // 東場・南家: [111z] ポン + 234m 456p 789s 11p
       const hand = createTehai("234m456p789s11p[1=11z]");
 
-      const result = detectYaku(
-        hand,
-        createDetectYakuConfig({ agariHai: getHaiKindId("4m") }),
-      );
+      const result = detectYaku(hand, createDetectYakuConfigWithAgari("4m"));
 
       expect(result).toEqual([["Bakaze", 1]]);
     });
@@ -114,6 +103,19 @@ describe("手牌からの役判定 (detectYaku) - 統合テスト", () => {
 
       expect(result).toContainEqual(["Chiitoitsu", 2]);
       expect(result).toContainEqual(["Honitsu", 3]); // 混一色は食い下がりあるが、七対子は門前役なので3翻のはず
+    });
+
+    it("断幺九と複合すること", () => {
+      const hand = createTehai("2233m2233446677s");
+      const agari = getHaiKindId("2m");
+
+      const result = detectYaku(
+        hand,
+        createDetectYakuConfig({ agariHai: agari }),
+      );
+
+      expect(result).toContainEqual(["Chiitoitsu", 2]);
+      expect(result).toContainEqual(["Tanyao", 1]);
     });
   });
 

@@ -16,17 +16,25 @@
 **ルール:** 受け入れテストは、`src` とは分離された `tests/acceptance` ディレクトリ以下に配置してください。
 
 **検証戦略 (Verification Strategy):**
-1.  **外部ライブラリとのクロスチェック:**
-    -   本ライブラリの計算結果が正しいことを保証するため、Dockerコンテナ上で動作する信頼性の高い外部ライブラリ（Python製 `mahjong`）の結果と突き合わせる「Differential Testing」を行います。
-    -   これにより、ライブラリの移植ミスやロジックの欠陥を確実に検出します。
-    -   各ケースは「コード内に定義した期待値との一致 (Primary)」と「参照実装の結果との一致 (Secondary)」の両方を検証します。参照実装の結果が期待値と食い違う場合もテスト失敗とし、テストデータの誤りを検出します。
-    -   **参照実装の呼び出し方:** 参照実装はホストの Python ではなく、必ず Docker イメージ `riichi-mahjong-verifier` 上で実行します（ホストに Python 環境を要求せず、CI と手元で同じ結果になるため）。呼び出しは `tests/acceptance/reference-verifier.ts` の共通ヘルパー（`ensureVerifierImage` / `runReferenceVerifier`）に集約し、各テストファイルで `docker` や `python` を直接起動しないでください。入力は JSON 配列を stdin で渡し、`tests/acceptance/scripts/*.py` が stdout に JSON 配列を返します。
-    -   **Docker イメージ:** Dockerfile は `docker/Dockerfile.verification` です。イメージが存在しない場合はテスト実行時に自動ビルドされますが、手動でビルドする場合は次を実行します。
+1.  **参照実装と突き合わせて凍結した期待値（ゴールデンケース）との比較:**
+    -   本ライブラリの計算結果が正しいことを保証するため、信頼性の高い外部ライブラリ（Python製 `mahjong` 1.4.0）を参照実装として使います。ただしテストのたびに参照実装を呼び出すのではなく、**乱数で網羅的に生成した和了形を参照実装に一度だけ通し、一致した結果を期待値としてコード内に凍結**します（`tests/acceptance/score-golden-cases.generated.ts`）。テストの実行に Docker や Python は不要です。
+    -   **対象は点数計算のみです。** シャンテン数は運用実績があり、参照実装への依存に見合わないため、受け入れテストを持たず単体テスト（`src/features/shanten/`）で検証します。
+    -   凍結する期待値は参照実装と比較した項目（役リスト・翻・符・支払い合計）だけです。役満は参照実装との実装差（国士無双の符など）があるため翻・符を比べず、役リストと支払いだけを凍結します。
+    -   **ルール設定の扱い:** 参照実装は連風牌の雀頭を常に 4 符とし、複数の役満を常に合算します。凍結した期待値はこの設定（`{ doubleWindJantouFu: 4, fukugouYakuman: true }`）での値であり、`score-golden.test.ts` はまずこの設定で全件を検証します。各ケースには設定に影響されうるか（連風牌が雀頭になりうる / 役満が 2 つ以上）の印が付いており、印の無いケースは既定ルールでももう一度検証します。印の付くケースの既定ルール側と、切り上げ満貫のように参照実装で検証できない設定は、`score.test.ts` の手計算した代表例と単体テストで押さえます。
+    -   **代表例 (`score.test.ts`):** 符の内訳と役を人が読める形で積み上げたケースです。期待値の根拠を示す役割と、上記のルール設定の分岐を担います。
+    -   **実行コマンド:** `npm run test:acceptance`（`vitest run tests/acceptance`）。`npm test` には含まれません。CI（`.github/workflows/ci.yml`）では単体テストに続けて実行されます。
+    -   **期待値の再生成:** 点数計算の挙動を意図して変えたときや、生成の範囲を広げたいときは次の手順で再生成します。参照実装は必ず Docker イメージ `riichi-mahjong-verifier`（`docker/Dockerfile.verification`）上で動かし、ホストの Python は使いません。再生成後は `report.md` の食い違いが 0 件であることを確認してから凍結してください。食い違いが残る場合は、どちらが正しいかを手計算で確かめ、本ライブラリの修正か生成ツールの修正を先に行います。
         ```bash
         docker build -t riichi-mahjong-verifier -f docker/Dockerfile.verification .
+        pnpm build
+        mkdir -p tools/score-cases/out
+        node tools/score-cases/generate.ts 50000 1 > tools/score-cases/out/cases.json
+        docker run -i --rm -v "$PWD/tools/score-cases:/app/tools:ro" riichi-mahjong-verifier \
+          python /app/tools/score_reference.py < tools/score-cases/out/cases.json > tools/score-cases/out/reference.json
+        node tools/score-cases/compare.ts tools/score-cases/out/cases.json tools/score-cases/out/reference.json tools/score-cases/out
+        node tools/score-cases/freeze.ts tools/score-cases/out/matched.json tests/acceptance/score-golden-cases.generated.ts 1 50000
         ```
-    -   **実行コマンド:** `npm run test:acceptance`（`vitest run tests/acceptance`）。`npm test` には含まれません。CI（`.github/workflows/ci.yml`）では単体テストに続けて実行されます。
-    -   **参照実装が動かない場合:** Docker が利用できない・イメージのビルドに失敗した・スクリプトが異常終了した場合は、検証をスキップせず `ReferenceVerifierError` でテストを失敗させます。参照実装を呼び出せないまま緑になる状態を作らないでください。
+        `generate.ts` はシード固定の乱数で和了形を作り（テーマで清一色・役満などに偏らせる）、`compare.ts` は dist の公開 API と参照実装の結果を突き合わせて分類し、`freeze.ts` は一致したケースを「役の組み合わせ × 翻 × 符 × 門前/副露 × ツモ/ロン × 親/子」の分類ごとに 1 件ずつ抽出して凍結します。生成ファイルは手で編集しません。
 
 2.  **データ駆動テスト:**
     -   テストケースはファイル上部に `[MPSZ文字列, 期待値]` のタプル形式で定義してください。

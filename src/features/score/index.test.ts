@@ -14,6 +14,7 @@ import { detectYaku } from "../yaku";
 import {
   createHouraContext,
   createScoreCalculationConfig,
+  createScoreCalculationConfigWithAgari,
   createTehai,
   getHaiKindId,
   unwrapOrThrow,
@@ -407,13 +408,9 @@ describe("手牌からの点数計算 (calculateScoreForTehai) - 切り上げ満
   // 223344m 567p 678s + 55p ロン(4m)、ドラ表示牌 6p（ドラ 7p が1枚）
   // 断么 + 平和 + 一盃口 + ドラ1 = 4翻30符
   const tehai = createTehai("223344m567p678s55p");
-  const config = {
-    agariHai: getHaiKindId("4m"),
-    bakaze: HaiKind.Ton,
-    jikaze: HaiKind.Nan,
-    isTsumo: false,
+  const config = createScoreCalculationConfigWithAgari("4m", {
     doraMarkers: [getHaiKindId("6p")],
-  } as const;
+  });
 
   it("既定では 4翻30符 7700点となること", () => {
     const result = unwrapOrThrow(calculateScoreForTehai(tehai, config));
@@ -511,13 +508,10 @@ describe("手牌からの点数計算 (calculateScoreForTehai) - 風牌の役牌
   const agariHai = getHaiKindId("4m");
 
   it("場風の刻子だけの手が役ありとして計算できること", () => {
-    const result = calculateScoreForTehai(tehai, {
-      agariHai,
-      isTsumo: false,
-      bakaze: HaiKind.Ton,
-      jikaze: HaiKind.Nan,
-      doraMarkers: [],
-    });
+    const result = calculateScoreForTehai(
+      tehai,
+      createScoreCalculationConfig({ agariHai }),
+    );
     expect(result.isOk()).toBe(true);
     if (result.isErr()) return;
 
@@ -530,13 +524,10 @@ describe("手牌からの点数計算 (calculateScoreForTehai) - 風牌の役牌
 
   it("連風牌の刻子は2翻として点数に反映されること", () => {
     // 東場・東家（親）
-    const result = calculateScoreForTehai(tehai, {
-      agariHai,
-      isTsumo: false,
-      bakaze: HaiKind.Ton,
-      jikaze: HaiKind.Ton,
-      doraMarkers: [],
-    });
+    const result = calculateScoreForTehai(
+      tehai,
+      createScoreCalculationConfig({ agariHai, jikaze: HaiKind.Ton }),
+    );
     expect(result.isOk()).toBe(true);
     if (result.isErr()) return;
 
@@ -552,28 +543,22 @@ describe("手牌からの点数計算 (calculateScoreForTehai) - 風牌の役牌
 
   it("客風牌の刻子だけの手は役なし（NoYakuError）のままであること", () => {
     // 東場・南家で 333z（西）
-    const result = calculateScoreForTehai(createTehai("333z234m456p789s11p"), {
-      agariHai,
-      isTsumo: false,
-      bakaze: HaiKind.Ton,
-      jikaze: HaiKind.Nan,
-      doraMarkers: [],
-    });
+    const result = calculateScoreForTehai(
+      createTehai("333z234m456p789s11p"),
+      createScoreCalculationConfig({ agariHai }),
+    );
     expect(result.isErr()).toBe(true);
   });
 });
 
 describe("和了解釈ごとの点数の一覧 (rankScoresForTehai)", () => {
-  const configFor = (agari: string, isTsumo = false) =>
-    createScoreCalculationConfig({ agariHai: getHaiKindId(agari), isTsumo });
-
   it("高点法の降順に並び、下位の有役な解釈も残ること", () => {
     // 345m 345m 55m 123s 456s ロン(5m)
     //   5m を 345m に入れる: 平和 + 一盃口 2翻30符 2000点
     //   5m を 55m に入れる:  一盃口のみ 1翻40符 1300点
     const results = rankScoresForTehai(
       createTehai("33445555m123456s"),
-      configFor("5m"),
+      createScoreCalculationConfigWithAgari("5m"),
     );
 
     expect(results.map((r) => [r.han, r.fu, r.payment])).toEqual([
@@ -594,7 +579,7 @@ describe("和了解釈ごとの点数の一覧 (rankScoresForTehai)", () => {
     // 345m 345m のどちらに 5m を入れても同じ和了形なので、両面の解釈は 1 つ
     const results = rankScoresForTehai(
       createTehai("33445555m123456s"),
-      configFor("5m"),
+      createScoreCalculationConfigWithAgari("5m"),
     );
 
     expect(results).toHaveLength(2);
@@ -606,7 +591,7 @@ describe("和了解釈ごとの点数の一覧 (rankScoresForTehai)", () => {
     //   1m を 111m に入れる: 明刻になり暗刻 2 つで役なし -> 含めない
     const results = rankScoresForTehai(
       createTehai("111123m999p555s66z"),
-      configFor("1m"),
+      createScoreCalculationConfigWithAgari("1m"),
     );
 
     expect(results).toHaveLength(1);
@@ -619,7 +604,7 @@ describe("和了解釈ごとの点数の一覧 (rankScoresForTehai)", () => {
     //   七対子: 2翻25符
     const results = rankScoresForTehai(
       createTehai("112233445566m77p"),
-      configFor("3m"),
+      createScoreCalculationConfigWithAgari("3m"),
     );
 
     expect(
@@ -636,7 +621,7 @@ describe("和了解釈ごとの点数の一覧 (rankScoresForTehai)", () => {
     //   いずれも 三暗刻 + 門前清自摸和 3翻50符で同点
     const results = rankScoresForTehai(
       createTehai("111123m999p555s66z"),
-      configFor("1m", true),
+      createScoreCalculationConfigWithAgari("1m", { isTsumo: true }),
     );
 
     expect(results.map((r) => [r.han, r.fu])).toEqual([
@@ -652,7 +637,7 @@ describe("和了解釈ごとの点数の一覧 (rankScoresForTehai)", () => {
   it("成立する和了が無ければ空配列を返すこと", () => {
     const results = rankScoresForTehai(
       createTehai("234m234p456s678s55z"),
-      configFor("4m"),
+      createScoreCalculationConfigWithAgari("4m"),
     );
 
     expect(results).toEqual([]);
@@ -660,7 +645,7 @@ describe("和了解釈ごとの点数の一覧 (rankScoresForTehai)", () => {
 
   it("先頭が calculateScoreForTehai の結果と一致し、役が detectYaku と一致すること", () => {
     const tehai = createTehai("33445555m123456s");
-    const config = configFor("5m");
+    const config = createScoreCalculationConfigWithAgari("5m");
 
     const [first] = rankScoresForTehai(tehai, config);
     const best = unwrapOrThrow(calculateScoreForTehai(tehai, config));

@@ -2,7 +2,7 @@ import type { CompletedMentsu, Furo, HaiCode, Tacha, Tehai } from "../../types";
 import { Tacha as TachaValue } from "../../types";
 import { compareHaiCode } from "../../core/hai";
 import { haiCodeToNotation, suitOrder, type HaiNotation } from "./mpsz-hai";
-import type { Annotation, Suit } from "./mpsz-scanner";
+import { SUITS, type Annotation, type Suit } from "./mpsz-scanner";
 
 /** 鳴き元 → 方向注釈 */
 const DIRECTION_OF_TACHA: Readonly<Record<Tacha, Annotation>> = {
@@ -43,13 +43,10 @@ interface FormattedBlock {
  */
 function formatClosed(closed: readonly HaiCode[]): string {
   const sorted = [...closed].sort(compareHaiCode).map(haiCodeToNotation);
-  const suits: readonly Suit[] = ["m", "p", "s", "z"];
-  return suits
-    .map((suit) => {
-      const digits = sorted.filter((n) => n.suit === suit).map((n) => n.digit);
-      return digits.length === 0 ? "" : `${digits.join("")}${suit}`;
-    })
-    .join("");
+  return SUITS.map((suit) => {
+    const digits = sorted.filter((n) => n.suit === suit).map((n) => n.digit);
+    return digits.length === 0 ? "" : `${digits.join("")}${suit}`;
+  }).join("");
 }
 
 /**

@@ -4,6 +4,9 @@ import type { CompletedMentsu, Toitsu } from "./mentsu";
 /** 4面子のうちの位置（`fourMentsu` の添字） */
 export type MentsuIndex = 0 | 1 | 2 | 3;
 
+/** 4面子の添字の一覧（`fourMentsu` を添字付きで走査するときに使う） */
+export const MENTSU_INDICES: readonly MentsuIndex[] = [0, 1, 2, 3];
+
 /**
  * 和了牌の置き場所 (AgariPlacement)
  *
@@ -97,9 +100,7 @@ export interface KokushiHouraStructure {
  * 面子手、七対子、国士無双のいずれかの和了構造。
  */
 export type HouraStructure =
-  | MentsuHouraStructure
-  | ChiitoitsuHouraStructure
-  | KokushiHouraStructure;
+  MentsuHouraStructure | ChiitoitsuHouraStructure | KokushiHouraStructure;
 
 /**
  * 和了形の分解 (HouraDecomposition)
@@ -108,6 +109,4 @@ export type HouraStructure =
  * 七対子・国士無双は置き場所で役・符が変わらないため和了構造そのもの。
  */
 export type HouraDecomposition =
-  | MentsuDecomposition
-  | ChiitoitsuHouraStructure
-  | KokushiHouraStructure;
+  MentsuDecomposition | ChiitoitsuHouraStructure | KokushiHouraStructure;

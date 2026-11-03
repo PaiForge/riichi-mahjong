@@ -1,7 +1,7 @@
 import { createYaku } from "../builder";
 import type { HouraStructure, YakuDefinition } from "../../types";
 import { HouraContext } from "../../types";
-import { kindIdToSuitIndex } from "../../../../core/hai";
+import { kindIdToNumberIndex, kindIdToSuitIndex } from "../../../../core/hai";
 import { getMentsuBlocks } from "../helpers";
 
 // 各数字（1-9）の最低必要枚数: 1112345678999
@@ -16,7 +16,7 @@ const countNumbers = (hand: HouraStructure): number[] => {
   if (hand.type !== "Mentsu") return counts;
   for (const block of getMentsuBlocks(hand)) {
     for (const hai of block.hais) {
-      const num = hai % 9; // 0-8
+      const num = kindIdToNumberIndex(hai);
       counts[num] = (counts[num] ?? 0) + 1;
     }
   }
@@ -35,6 +35,12 @@ const checkChuurenPoutou = (
   // 九蓮宝燈は 111+234+567+8999+α のように必ず面子手に分解できるため、
   // Mentsu 構造として解釈されていることを前提とする
   if (hand.type !== "Mentsu") {
+    return false;
+  }
+
+  // 九蓮宝燈は 1112345678999 + 1 枚の 14 枚で完成する形なので、槓子（暗槓を含む）が
+  // あると成立しない。暗槓は門前扱いのため isMenzen では弾けない
+  if (hand.fourMentsu.some((mentsu) => mentsu.type === "Kantsu")) {
     return false;
   }
 
@@ -65,7 +71,7 @@ const isJunseiChuurenPoutou = (
   context: HouraContext,
 ): boolean => {
   const counts = countNumbers(hand);
-  const agariNum = context.agariHai % 9; // 手牌と同一スートであることは確認済み
+  const agariNum = kindIdToNumberIndex(context.agariHai); // 手牌と同一スートであることは確認済み
   counts[agariNum] = (counts[agariNum] ?? 0) - 1;
   return REQUIRED_COUNTS.every((required, i) => counts[i] === required);
 };
