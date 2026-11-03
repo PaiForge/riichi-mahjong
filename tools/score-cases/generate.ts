@@ -532,9 +532,22 @@ function main(): void {
   const seed = Number(process.argv[3] ?? 1);
   rand = mulberry32(seed);
   const cases: GeneratedCase[] = [];
+  // 牌姿・和了牌・局面が同じケースは 1 件にまとめる（件数の水増しを防ぐ）
+  const seen = new Set<string>();
   while (cases.length < count) {
     const c = generateOne(`g${seed}_${cases.length}`);
-    if (c) cases.push(c);
+    if (!c) continue;
+    const key = JSON.stringify([
+      c.mpsz,
+      c.agariHai,
+      c.isTsumo,
+      c.bakaze,
+      c.jikaze,
+      c.doraMarkers,
+    ]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    cases.push(c);
   }
   process.stdout.write(JSON.stringify(cases));
 }

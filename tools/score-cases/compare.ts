@@ -32,7 +32,15 @@ export const RULE_CONFIG = {
 
 const KAZE_ID = { Ton: 27, Nan: 28, Sha: 29, Pei: 30 } as const;
 
-/** 参照実装の役名 → 本ライブラリの役名（ドラは別扱い） */
+/**
+ * 参照実装の役名 → 本ライブラリの役名（ドラは別扱い）。
+ *
+ * 四暗刻単騎・国士無双十三面・純正九蓮宝燈は素の役名に潰している。参照実装は
+ * ダブル役満なし（`has_double_yakuman=False`）で動かし、本ライブラリも既定で
+ * ダブル役満を採らないため、どちらも 13 翻で区別する必要がないため。
+ * ダブル役満の設定（`YakumanRuleConfig` の各フラグ）を凍結データで検証する
+ * 場合は、この対応表で待ちの形の情報が落ちることを前提に見直すこと。
+ */
 const YAKU_NAME: Readonly<Record<string, string>> = {
   "Menzen Tsumo": "MenzenTsumo",
   Pinfu: "Pinfu",
