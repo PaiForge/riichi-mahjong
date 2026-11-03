@@ -1,0 +1,2 @@
+# 生成ファイル（1 行 1 ケースの形を保つため整形しない）
+tests/acceptance/score-golden-cases.generated.ts
