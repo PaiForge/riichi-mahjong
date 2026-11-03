@@ -104,6 +104,19 @@ describe("手牌からの役判定 (detectYaku) - 統合テスト", () => {
       expect(result).toContainEqual(["Chiitoitsu", 2]);
       expect(result).toContainEqual(["Honitsu", 3]); // 混一色は食い下がりあるが、七対子は門前役なので3翻のはず
     });
+
+    it("断幺九と複合すること", () => {
+      const hand = createTehai("2233m2233446677s");
+      const agari = getHaiKindId("2m");
+
+      const result = detectYaku(
+        hand,
+        createDetectYakuConfig({ agariHai: agari }),
+      );
+
+      expect(result).toContainEqual(["Chiitoitsu", 2]);
+      expect(result).toContainEqual(["Tanyao", 1]);
+    });
   });
 
   describe("国士無双 (KokushiMusou)", () => {

@@ -1,9 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { tanyaoDefinition } from "./tanyao";
 import {
+  createChiitoitsuStructureFromMpsz,
   createHouraContext,
   createMentsuStructureFromMpsz,
+  createTehai,
 } from "../../../../utils/test-helpers";
+import { getHouraStructuresForKokushi } from "../structures";
 import { HaiKind } from "../../../../types";
 import type { HouraContext } from "../../types";
 
@@ -60,5 +63,35 @@ describe("タンヤオの判定", () => {
 
     expect(tanyaoDefinition.isSatisfied(hand, baseContext)).toBe(false);
     expect(tanyaoDefinition.getHansu(hand, baseContext)).toBe(0);
+  });
+
+  describe("七対子との複合", () => {
+    it("全ての対子が中張牌なら成立する", () => {
+      const hand = createChiitoitsuStructureFromMpsz("2233m2233446677s");
+
+      expect(tanyaoDefinition.isSatisfied(hand, baseContext)).toBe(true);
+      expect(tanyaoDefinition.getHansu(hand, baseContext)).toBe(1);
+    });
+
+    it("幺九牌の対子が含まれる場合は不成立（老頭牌）", () => {
+      const hand = createChiitoitsuStructureFromMpsz("2233m2233446699s");
+
+      expect(tanyaoDefinition.isSatisfied(hand, baseContext)).toBe(false);
+    });
+
+    it("幺九牌の対子が含まれる場合は不成立（字牌）", () => {
+      const hand = createChiitoitsuStructureFromMpsz("2233m22334466s11z");
+
+      expect(tanyaoDefinition.isSatisfied(hand, baseContext)).toBe(false);
+    });
+  });
+
+  it("国士無双は不成立", () => {
+    const [hand] = getHouraStructuresForKokushi(
+      createTehai("19m19p19s1234567z1m"),
+    );
+    if (hand === undefined) throw new Error("国士無双として構造化できません");
+
+    expect(tanyaoDefinition.isSatisfied(hand, baseContext)).toBe(false);
   });
 });
