@@ -1,7 +1,11 @@
-import type { CompletedMentsu, Furo, HaiCode, Tacha, Tehai } from "../../types";
-import { Tacha as TachaValue } from "../../types";
+import type { CompletedMentsu, Furo, HaiCode, Tehai } from "../../types";
 import { compareHaiCode } from "../../core/hai";
-import { haiCodeToNotation, suitOrder, type HaiNotation } from "./mpsz-hai";
+import {
+  DIRECTION_OF_TACHA,
+  haiCodeToNotation,
+  suitOrder,
+  type HaiNotation,
+} from "./mpsz-hai";
 import {
   ENCLOSURE_CHARS,
   SUITS,
@@ -9,13 +13,6 @@ import {
   type EnclosureKind,
   type Suit,
 } from "./mpsz-scanner";
-
-/** 鳴き元 → 方向注釈 */
-const DIRECTION_OF_TACHA: Readonly<Record<Tacha, Annotation>> = {
-  [TachaValue.Kamicha]: "-",
-  [TachaValue.Toimen]: "=",
-  [TachaValue.Shimocha]: "+",
-};
 
 /** 括弧の種類の整列順（SPEC 7.4 のキー 3: `[` → `{` → `(`） */
 const ENCLOSURE_ORDER: Readonly<Record<EnclosureKind, number>> = {

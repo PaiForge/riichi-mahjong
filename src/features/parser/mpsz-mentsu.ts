@@ -15,14 +15,7 @@ import {
   type ScannedBlock,
   type ScannedTile,
 } from "./mpsz-scanner";
-import { digitToHaiCode } from "./mpsz-hai";
-
-/** 方向注釈 → 鳴き元 */
-const TACHA_OF_DIRECTION: ReadonlyMap<Annotation, Tacha> = new Map([
-  ["-", Tacha.Kamicha],
-  ["=", Tacha.Toimen],
-  ["+", Tacha.Shimocha],
-]);
+import { TACHA_OF_DIRECTION, digitToHaiCode } from "./mpsz-hai";
 
 /** 牌コードに変換済みの、注釈付きの牌 */
 interface AnnotatedHai {
