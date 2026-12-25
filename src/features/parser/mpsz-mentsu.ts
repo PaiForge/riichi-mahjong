@@ -9,15 +9,13 @@ import {
   type HaiCode,
   Tacha,
 } from "../../types";
-import type { Annotation, ScannedBlock, ScannedTile } from "./mpsz-scanner";
-import { digitToHaiCode } from "./mpsz-hai";
-
-/** 方向注釈 → 鳴き元 */
-const TACHA_OF_DIRECTION: ReadonlyMap<Annotation, Tacha> = new Map([
-  ["-", Tacha.Kamicha],
-  ["=", Tacha.Toimen],
-  ["+", Tacha.Shimocha],
-]);
+import {
+  ENCLOSURE_CHARS,
+  type Annotation,
+  type ScannedBlock,
+  type ScannedTile,
+} from "./mpsz-scanner";
+import { TACHA_OF_DIRECTION, digitToHaiCode } from "./mpsz-hai";
 
 /** 牌コードに変換済みの、注釈付きの牌 */
 interface AnnotatedHai {
@@ -226,16 +224,9 @@ function blockToText(block: ScannedBlock): string {
   const body =
     block.tiles.map((t) => `${t.digit}${t.annotation ?? ""}`).join("") +
     block.suit;
-  switch (block.kind) {
-    case "open":
-      return `[${body}]`;
-    case "kakan":
-      return `{${body}}`;
-    case "ankan":
-      return `(${body})`;
-    case "closed":
-      return body;
-  }
+  if (block.kind === "closed") return body;
+  const { open, close } = ENCLOSURE_CHARS[block.kind];
+  return `${open}${body}${close}`;
 }
 
 /**

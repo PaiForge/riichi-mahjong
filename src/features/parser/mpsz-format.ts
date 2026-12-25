@@ -1,26 +1,25 @@
-import type { CompletedMentsu, Furo, HaiCode, Tacha, Tehai } from "../../types";
-import { Tacha as TachaValue } from "../../types";
+import type { CompletedMentsu, Furo, HaiCode, Tehai } from "../../types";
 import { compareHaiCode } from "../../core/hai";
-import { haiCodeToNotation, suitOrder, type HaiNotation } from "./mpsz-hai";
-import { SUITS, type Annotation, type Suit } from "./mpsz-scanner";
-
-/** 鳴き元 → 方向注釈 */
-const DIRECTION_OF_TACHA: Readonly<Record<Tacha, Annotation>> = {
-  [TachaValue.Kamicha]: "-",
-  [TachaValue.Toimen]: "=",
-  [TachaValue.Shimocha]: "+",
-};
+import { compareLexicographically } from "../../utils/compare";
+import {
+  DIRECTION_OF_TACHA,
+  haiCodeToNotation,
+  suitOrder,
+  type HaiNotation,
+} from "./mpsz-hai";
+import {
+  ENCLOSURE_CHARS,
+  SUITS,
+  type Annotation,
+  type EnclosureKind,
+  type Suit,
+} from "./mpsz-scanner";
 
 /** 括弧の種類の整列順（SPEC 7.4 のキー 3: `[` → `{` → `(`） */
-const ENCLOSURE_ORDER = { open: 0, kakan: 1, ankan: 2 } as const;
-type EnclosureKind = keyof typeof ENCLOSURE_ORDER;
-
-const ENCLOSURE_CHARS: Readonly<
-  Record<EnclosureKind, { readonly open: string; readonly close: string }>
-> = {
-  open: { open: "[", close: "]" },
-  kakan: { open: "{", close: "}" },
-  ankan: { open: "(", close: ")" },
+const ENCLOSURE_ORDER: Readonly<Record<EnclosureKind, number>> = {
+  open: 0,
+  kakan: 1,
+  ankan: 2,
 };
 
 /** 正規形に整列済みの、注釈付きの牌 */
@@ -107,26 +106,15 @@ function formatBlock(mentsu: CompletedMentsu<HaiCode>): FormattedBlock {
 }
 
 /**
- * 数字列を SPEC 7.1 の順で辞書式に比較する。一方が他方の接頭辞なら短い方が先。
- */
-function compareRanks(a: readonly number[], b: readonly number[]): number {
-  const common = Math.min(a.length, b.length);
-  for (let i = 0; i < common; i += 1) {
-    const diff = (a[i] ?? 0) - (b[i] ?? 0);
-    if (diff !== 0) return diff;
-  }
-  return a.length - b.length;
-}
-
-/**
  * 面子ブロックを SPEC 7.4 のキー（色 → 数字列 → 括弧の種類 → 文字列全体）で比較する。
  */
 function compareBlocks(a: FormattedBlock, b: FormattedBlock): number {
   return (
     suitOrder(a.suit) - suitOrder(b.suit) ||
-    compareRanks(
+    compareLexicographically(
       a.hais.map((h) => h.notation.rank),
       b.hais.map((h) => h.notation.rank),
+      (x, y) => x - y,
     ) ||
     ENCLOSURE_ORDER[a.enclosure] - ENCLOSURE_ORDER[b.enclosure] ||
     (a.text < b.text ? -1 : a.text > b.text ? 1 : 0)

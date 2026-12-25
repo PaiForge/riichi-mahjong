@@ -2,6 +2,7 @@ import type { CompletedMentsu, HaiKindId } from "../../../../types";
 import type { MentsuDecomposition } from "../../../../types";
 import { countHaiKind, shuntsuKindsAt } from "../../../../core/hai-count";
 import { isTuple4 } from "../../../../utils/assertions";
+import { uniqueBy } from "../../../../utils/unique";
 import { HAI_KIND_IDS } from "../../../../types";
 import type { Tehai14, Shuntsu, Koutsu } from "../../../../types";
 
@@ -99,19 +100,7 @@ function dedupeDecompositions(
     return `${d.jantou.hais.join(",")}|${mentsuKeys.join("|")}`;
   };
 
-  const { kept } = decompositions.reduce<{
-    readonly kept: readonly MentsuDecomposition[];
-    readonly seen: ReadonlySet<string>;
-  }>(
-    (acc, d) => {
-      const key = keyOf(d);
-      return acc.seen.has(key)
-        ? acc
-        : { kept: [...acc.kept, d], seen: new Set([...acc.seen, key]) };
-    },
-    { kept: [], seen: new Set() },
-  );
-  return [...kept];
+  return uniqueBy(decompositions, keyOf);
 }
 
 /**

@@ -1,6 +1,6 @@
 import type { HouraStructure, HouraContext, YakuDefinition } from "../../types";
 import type { Shuntsu } from "../../../../types";
-import { isSangenpai } from "../../../../core/hai";
+import { countYakuhai } from "../../../../core/hai";
 import { classifyMachi } from "../../../../core/machi";
 import { createYaku } from "../builder";
 
@@ -17,9 +17,7 @@ const checkPinfu: (hand: HouraStructure, context: HouraContext) => boolean = (
   const jantouKind = hand.jantou.hais[0];
 
   const isYakuhaiJantou =
-    isSangenpai(jantouKind) ||
-    jantouKind === context.bakaze ||
-    jantouKind === context.jikaze;
+    countYakuhai(jantouKind, context.bakaze, context.jikaze) > 0;
 
   if (isYakuhaiJantou) return false;
 

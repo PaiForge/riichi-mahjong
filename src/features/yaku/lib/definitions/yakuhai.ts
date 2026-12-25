@@ -1,6 +1,11 @@
 import { HaiKind, type HaiKindId } from "../../../../types";
 import { createYaku } from "../builder";
-import type { HouraContext, YakuDefinition } from "../../types";
+import type {
+  HouraContext,
+  KazeYakuhai,
+  Sangenpai,
+  YakuDefinition,
+} from "../../types";
 import { countSpecificKoutsu } from "../helpers";
 
 /** 役牌の翻数。三元牌・風牌とも鳴いても下がらない */
@@ -11,7 +16,7 @@ const YAKUHAI_HAN = { open: 1, closed: 1 } as const;
  * 対象牌の刻子・槓子が1つでもあれば成立する。
  */
 function createSangenpaiDefinition(
-  name: "Haku" | "Hatsu" | "Chun",
+  name: Sangenpai,
   tile: HaiKindId,
 ): YakuDefinition {
   return createYaku(name, YAKUHAI_HAN)
@@ -34,7 +39,7 @@ export const chunDefinition = createSangenpaiDefinition("Chun", HaiKind.Chun);
  * 両方が成立し、合計 2 翻になる（役を 1 つにまとめて 2 翻としない）。
  */
 function createKazeYakuhaiDefinition(
-  name: "Bakaze" | "Jikaze",
+  name: KazeYakuhai,
   selectKaze: (context: HouraContext) => HaiKindId,
 ): YakuDefinition {
   return createYaku(name, YAKUHAI_HAN)

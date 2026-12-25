@@ -64,6 +64,8 @@ function validateTehaiStructure<T extends HaiKindId | HaiId>(
 /**
  * 手牌がTehai13（有効枚数13枚）であるか検証し、スマートコンストラクタとして機能します。
  * バリデーション成功後、Tehai13 型にナローイングされたオブジェクトをResultで返します。
+ *
+ * 物理牌ID (HaiId) の重複検出には制約があります（{@link validateHaiConsistency}）。
  */
 export function validateTehai13<T extends HaiKindId | HaiId>(
   tehai: Tehai<T>,
@@ -78,6 +80,8 @@ export function validateTehai13<T extends HaiKindId | HaiId>(
 /**
  * 手牌がTehai14（有効枚数14枚）であるか検証し、スマートコンストラクタとして機能します。
  * バリデーション成功後、Tehai14 型にナローイングされたオブジェクトをResultで返します。
+ *
+ * 物理牌ID (HaiId) の重複検出には制約があります（{@link validateHaiConsistency}）。
  */
 export function validateTehai14<T extends HaiKindId | HaiId>(
   tehai: Tehai<T>,
@@ -92,6 +96,8 @@ export function validateTehai14<T extends HaiKindId | HaiId>(
 /**
  * 手牌が有効枚数13〜14枚の範囲で整合しているか検証します。
  * ツモ前後どちらの手牌も受け入れる汎用バリデーションです。
+ *
+ * 物理牌ID (HaiId) の重複検出には制約があります（{@link validateHaiConsistency}）。
  */
 export function validateTehai<T extends HaiKindId | HaiId>(
   tehai: Tehai<T>,
@@ -100,16 +106,30 @@ export function validateTehai<T extends HaiKindId | HaiId>(
 }
 
 /**
+ * 手牌を構成する全ての牌（純手牌 + 副露面子の牌）を 1 つの配列にして返す（全牌の展開）。
+ *
+ * @param tehai 手牌
+ * @returns 純手牌に続けて、副露面子の牌を面子の順に並べた配列
+ */
+export function flattenTehai<T extends HaiCode | HaiId>(tehai: Tehai<T>): T[] {
+  return [...tehai.closed, ...tehai.exposed.flatMap((m) => m.hais)];
+}
+
+/**
  * 手牌を構成する牌の整合性を検証します。
  * 物理牌ID (HaiId) 使用時はIDの重複を、また牌種ごとの枚数が4枚を超えないことを確認します。
+ *
+ * 【制約】牌種ID (HaiKindId) と物理牌ID (HaiId) は実行時にはどちらも数値で、
+ * 型では区別できません。そのため 34 以上の値を 1 つでも含む手牌を物理牌ID、
+ * 含まない手牌を牌種IDとみなします。物理牌IDがすべて 0〜33（一萬〜八萬の全てと
+ * 九萬の 2 枚）に収まる手牌は牌種IDとして扱われ、同じIDが重複していても
+ * DuplicatedHaiIdError にはなりません（同じ値が 5 個以上あれば
+ * InvalidHaiQuantityError になります）。
  */
 export function validateHaiConsistency<T extends HaiKindId | HaiId>(
   tehai: Tehai<T>,
 ): Result<void, DuplicatedHaiIdError | InvalidHaiQuantityError> {
-  const allHais: number[] = [
-    ...tehai.closed,
-    ...tehai.exposed.flatMap((m) => m.hais),
-  ];
+  const allHais: number[] = flattenTehai(tehai);
 
   // 1. 物理牌ID (HaiId) モードの判定 (34以上のIDが含まれるか)
   const isHaiIdMode = allHais.some((h) => h > 33);

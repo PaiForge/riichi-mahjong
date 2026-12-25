@@ -1,8 +1,32 @@
 import { Result, ok, err } from "neverthrow";
 import { MpszParseError } from "../../errors";
-import { AkaHai, HAI_KIND_IDS, HaiKind, type HaiCode } from "../../types";
+import {
+  AkaHai,
+  HAI_KIND_IDS,
+  HaiKind,
+  Tacha,
+  type HaiCode,
+} from "../../types";
 import { haiCodeToKindId, isAkaHai, kindIdToHaiType } from "../../core/hai";
-import { SUITS, type Suit } from "./mpsz-scanner";
+import { SUITS, type Annotation, type Suit } from "./mpsz-scanner";
+
+/**
+ * 鳴き元 → 方向注釈（SPEC 第 6 節）。
+ * 読み取り側の逆引き {@link TACHA_OF_DIRECTION} もこの表から導く。
+ */
+export const DIRECTION_OF_TACHA: Readonly<Record<Tacha, Annotation>> = {
+  [Tacha.Kamicha]: "-",
+  [Tacha.Toimen]: "=",
+  [Tacha.Shimocha]: "+",
+};
+
+/** 方向注釈 → 鳴き元 */
+export const TACHA_OF_DIRECTION: ReadonlyMap<Annotation, Tacha> = new Map(
+  [Tacha.Kamicha, Tacha.Toimen, Tacha.Shimocha].map((tacha) => [
+    DIRECTION_OF_TACHA[tacha],
+    tacha,
+  ]),
+);
 
 /** サフィックスに対応する牌種IDの起点（その色の 1 の牌） */
 const SUIT_BASE: Readonly<Record<Suit, HaiCode>> = {

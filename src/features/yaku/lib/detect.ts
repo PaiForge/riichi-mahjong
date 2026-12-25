@@ -8,8 +8,10 @@ import { ALL_YAKU_DEFINITIONS } from "./definitions";
  * 麻雀において役満は13翻以上と定義される。
  * 数え役満（通常役の合計が13翻以上）とは異なり、
  * ここでは個々の役が単体で持つ翻数が13以上であるかを判定する基準として使用する。
+ * 役満役の翻数はこの値の倍数（役満 = 13、ダブル役満 = 26）なので、
+ * 役満単位（`getYakumanMultiplier`）の算出にも同じ値を使う。
  */
-const YAKUMAN_HAN_THRESHOLD = 13;
+export const YAKUMAN_HAN_THRESHOLD = 13;
 
 /**
  * 単一の和了構造に対して役を判定する
@@ -34,9 +36,9 @@ export function detectYakuForStructure(
   // 一般ルール: 役満（13翻以上）が成立した場合、役満未満の通常役は複合しない。
   // 複数の役満が同時に成立した場合（例: 字一色 + 大四喜）、全ての役満を返す。
   //
-  // NOTE: 複数役満の同時成立をダブル役満・トリプル役満として合算する特殊ルールには
-  // 現在未対応。現在の実装では個々の役満をそのまま返しており、合算してダブル役満等
-  // として扱う処理は行っていない。
+  // ここでは個々の役満をそのまま返す。複数の役満をダブル役満・トリプル役満として
+  // 合算するかどうかはルール設定（`fukugouYakuman`）で決まり、点数計算側
+  // （`getYakumanMultiplier`）が扱う。
   const hasYakuman = result.some(([, han]) => han >= YAKUMAN_HAN_THRESHOLD);
   if (hasYakuman) {
     return result.filter(([, han]) => han >= YAKUMAN_HAN_THRESHOLD);

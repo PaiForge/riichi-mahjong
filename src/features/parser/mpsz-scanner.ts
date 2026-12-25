@@ -34,17 +34,37 @@ export interface ScannedBlock {
 export const SUITS: readonly Suit[] = ["m", "p", "s", "z"];
 const ANNOTATIONS: readonly Annotation[] = ["-", "=", "+", "^"];
 
+/** 囲みを持つブロック種別 (EnclosureKind): 副露・加槓・暗槓 */
+export type EnclosureKind = Exclude<BlockKind, "closed">;
+
+/**
+ * ブロック種別 → 囲みの開始文字と閉じ文字（SPEC 第 6 節）。
+ * 走査・書き出し・エラーメッセージがすべてこの表を参照する。
+ */
+export const ENCLOSURE_CHARS: Readonly<
+  Record<EnclosureKind, { readonly open: string; readonly close: string }>
+> = {
+  open: { open: "[", close: "]" },
+  kakan: { open: "{", close: "}" },
+  ankan: { open: "(", close: ")" },
+};
+
+const ENCLOSURE_KINDS: readonly EnclosureKind[] = ["open", "kakan", "ankan"];
+
 /** 囲み開始文字 → ブロック種別と閉じ文字 */
 const ENCLOSURE_OF: ReadonlyMap<
   string,
   { readonly kind: BlockKind; readonly closing: string }
-> = new Map([
-  ["[", { kind: "open", closing: "]" }],
-  ["{", { kind: "kakan", closing: "}" }],
-  ["(", { kind: "ankan", closing: ")" }],
-]);
+> = new Map(
+  ENCLOSURE_KINDS.map((kind) => [
+    ENCLOSURE_CHARS[kind].open,
+    { kind, closing: ENCLOSURE_CHARS[kind].close },
+  ]),
+);
 
-const CLOSING_CHARS: ReadonlySet<string> = new Set(["]", "}", ")"]);
+const CLOSING_CHARS: ReadonlySet<string> = new Set(
+  ENCLOSURE_KINDS.map((kind) => ENCLOSURE_CHARS[kind].close),
+);
 
 /**
  * 文字がサフィックスかを判定する型ガード。
@@ -70,7 +90,8 @@ function isAnnotation(char: string): char is Annotation {
 interface ScanState {
   readonly blocks: readonly ScannedBlock[];
   readonly enclosure:
-    { readonly kind: BlockKind; readonly closing: string } | undefined;
+    | { readonly kind: BlockKind; readonly closing: string }
+    | undefined;
   readonly tiles: readonly ScannedTile[];
   readonly suit: Suit | undefined;
 }
