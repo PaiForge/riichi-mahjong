@@ -7,6 +7,7 @@ import type {
   MentsuIndex,
 } from "../types";
 import { MENTSU_INDICES } from "../types";
+import { uniqueBy } from "../utils/unique";
 
 /**
  * 面子の同一性を表すキー。種類・牌・副露の有無が同じ面子は、和了牌の
@@ -56,27 +57,12 @@ export function enumerateAgariPlacements(
       ? [{ kind: "Jantou", hai: agariHai }]
       : [];
 
-  const { placements } = MENTSU_INDICES.reduce<{
-    readonly placements: readonly AgariPlacement[];
-    readonly seen: ReadonlySet<string>;
-  }>(
-    (acc, index) => {
-      const mentsu = decomposition.fourMentsu[index];
-      if (!canBeCompletedByAgari(mentsu, agariHai)) return acc;
-
-      const key = mentsuIdentityKey(mentsu);
-      if (acc.seen.has(key)) return acc;
-
-      return {
-        placements: [
-          ...acc.placements,
-          { kind: "Mentsu", index, hai: agariHai },
-        ],
-        seen: new Set([...acc.seen, key]),
-      };
-    },
-    { placements: [], seen: new Set() },
-  );
+  const placements = uniqueBy(
+    MENTSU_INDICES.filter((index) =>
+      canBeCompletedByAgari(decomposition.fourMentsu[index], agariHai),
+    ),
+    (index) => mentsuIdentityKey(decomposition.fourMentsu[index]),
+  ).map((index): AgariPlacement => ({ kind: "Mentsu", index, hai: agariHai }));
 
   return [...jantou, ...placements];
 }
