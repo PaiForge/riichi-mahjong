@@ -1,49 +1,24 @@
 import { describe, it, expect } from "vitest";
 import { calculateChiitoitsuShanten } from "./chiitoitsu";
 import { haiIdToKindId } from "../../../core/hai";
-import { createTehai13 } from "../../../utils/test-helpers";
+import {
+  createTehai13,
+  createTehai13FromMpsz,
+} from "../../../utils/test-helpers";
 import { HaiId, HaiKind, MentsuType, Tehai13 } from "../../../types"; // Combined and added Tehai13
 
 describe("calculateChiitoitsuShanten", () => {
   it("通常の1シャンテンの手牌で正しく計算できること", () => {
     // 1萬 2萬 3萬 4萬 5萬 6萬 7萬 (5対子, 7種類)
     // shanten = 6 - 5 = 1
-    const hais = [
-      HaiKind.ManZu1,
-      HaiKind.ManZu1,
-      HaiKind.ManZu2,
-      HaiKind.ManZu2,
-      HaiKind.ManZu3,
-      HaiKind.ManZu3,
-      HaiKind.ManZu4,
-      HaiKind.ManZu4,
-      HaiKind.ManZu5,
-      HaiKind.ManZu5,
-      HaiKind.ManZu6,
-      HaiKind.ManZu7,
-      HaiKind.ManZu8,
-    ];
-    expect(calculateChiitoitsuShanten(createTehai13(hais))).toBe(1);
+    const tehai = createTehai13FromMpsz("1122334455678m");
+    expect(calculateChiitoitsuShanten(tehai)).toBe(1);
   });
 
   it("聴牌（0シャンテン）で正しく計算できること", () => {
     // 1萬 2萬 3萬 4萬 5萬 6萬 7萬 (6対子)
-    const hais = [
-      HaiKind.ManZu1,
-      HaiKind.ManZu1,
-      HaiKind.ManZu2,
-      HaiKind.ManZu2,
-      HaiKind.ManZu3,
-      HaiKind.ManZu3,
-      HaiKind.ManZu4,
-      HaiKind.ManZu4,
-      HaiKind.ManZu5,
-      HaiKind.ManZu5,
-      HaiKind.ManZu6,
-      HaiKind.ManZu6,
-      HaiKind.ManZu7,
-    ];
-    expect(calculateChiitoitsuShanten(createTehai13(hais))).toBe(0);
+    const tehai = createTehai13FromMpsz("1122334455667m");
+    expect(calculateChiitoitsuShanten(tehai)).toBe(0);
   });
 
   it("副露がある場合はInfinityを返すこと", () => {
@@ -73,25 +48,11 @@ describe("calculateChiitoitsuShanten", () => {
   it("同種牌4枚使いを1対子として扱うこと", () => {
     // 1萬 2萬 3萬 ... (1萬が4枚)
     // 1萬 4枚 は 1対子 とみなす (Kind 1).
-    const hais = [
-      HaiKind.ManZu1,
-      HaiKind.ManZu1,
-      HaiKind.ManZu1,
-      HaiKind.ManZu1,
-      HaiKind.ManZu2,
-      HaiKind.ManZu2,
-      HaiKind.ManZu3,
-      HaiKind.ManZu3,
-      HaiKind.ManZu4,
-      HaiKind.ManZu4,
-      HaiKind.ManZu5,
-      HaiKind.ManZu6,
-      HaiKind.ManZu7,
-    ];
+    const tehai = createTehai13FromMpsz("1111223344567m");
     // 対子: 1, 2, 3, 4. 計4対子.
     // 種類: 1,2,3,4,5,6,7. (7種類).
     // シャンテン = 6 - 4 = 2.
-    expect(calculateChiitoitsuShanten(createTehai13(hais))).toBe(2);
+    expect(calculateChiitoitsuShanten(tehai)).toBe(2);
   });
 
   it("7種類未満の場合にペナルティを加算すること", () => {
@@ -99,22 +60,9 @@ describe("calculateChiitoitsuShanten", () => {
     // 種類: 1,2,3,4,5,6. (6種類).
     // 対子: 6.
     // シャンテン = 6 - 6 + (7 - 6) = 1.
-    const hais = [
-      HaiKind.ManZu1,
-      HaiKind.ManZu1,
-      HaiKind.ManZu2,
-      HaiKind.ManZu2,
-      HaiKind.ManZu3,
-      HaiKind.ManZu3,
-      HaiKind.ManZu4,
-      HaiKind.ManZu4,
-      HaiKind.ManZu5,
-      HaiKind.ManZu5,
-      HaiKind.ManZu6,
-      HaiKind.ManZu6,
-      HaiKind.ManZu6, // 3枚目の6
-    ];
-    expect(calculateChiitoitsuShanten(createTehai13(hais))).toBe(1);
+    // 6萬は 3 枚（3 枚目は対子にならない）
+    const tehai = createTehai13FromMpsz("1122334455666m");
+    expect(calculateChiitoitsuShanten(tehai)).toBe(1);
   });
 
   it("Tehai<HaiId>（ID >= 34を含む）は呼び出し元で正規化されていれば正しく計算できること", () => {
