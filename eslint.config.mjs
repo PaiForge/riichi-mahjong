@@ -3,21 +3,19 @@ import tseslint from "typescript-eslint";
 import jsdoc from "eslint-plugin-jsdoc";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
-import { defineConfig } from "eslint/config";
+import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig(
-  {
-    // tools/ は配布物にもテストにも含まれない開発用スクリプト（node で直接実行する）
-    // tests/acceptance/*.generated.ts は tools/score-cases/freeze.ts が生成する
-    ignores: [
-      "dist/**",
-      "node_modules/**",
-      "coverage/**",
-      "eslint.config.mjs",
-      "tools/**",
-      "tests/acceptance/*.generated.ts",
-    ],
-  },
+  // tools/ は配布物にもテストにも含まれない開発用スクリプト（node で直接実行する）
+  // tests/acceptance/*.generated.ts は tools/score-cases/freeze.ts が生成する
+  globalIgnores([
+    "dist/**",
+    "node_modules/**",
+    "coverage/**",
+    "eslint.config.mjs",
+    "tools/**",
+    "tests/acceptance/*.generated.ts",
+  ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
