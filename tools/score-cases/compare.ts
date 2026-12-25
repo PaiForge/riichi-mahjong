@@ -90,7 +90,7 @@ interface ReferenceResult {
 }
 
 /** 突き合わせ用に正規化した結果。役なしは noYaku */
-type Outcome =
+export type Outcome =
   | { readonly noYaku: true }
   | {
       readonly noYaku: false;

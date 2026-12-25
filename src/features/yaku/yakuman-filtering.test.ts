@@ -6,6 +6,7 @@ import {
   createHouraContextWithAgari,
   createKoutsu,
   createMentsuStructure,
+  createPon,
   createScoreCalculationConfigWithAgari,
   createShuntsu,
   createTehai,
@@ -321,11 +322,7 @@ describe("通常役のみの場合はフィルタリングされないこと", (
         createKoutsu("111m"),
         createKoutsu("222p"),
         createKoutsu("333s"),
-        {
-          type: "Koutsu",
-          hais: [HaiKind.SouZu4, HaiKind.SouZu4, HaiKind.SouZu4] as const,
-          furo: { type: "Pon", from: 2, nakiHai: HaiKind.SouZu4 },
-        },
+        createPon("444s", 2),
       ],
       createToitsu("55z"),
     );
@@ -354,21 +351,9 @@ describe("役満フィルタリング: エッジケース", () => {
       // 白白白(ポン) 發發發(ポン) 中中中(ポン) + 123m + 99p
       const hand = createMentsuStructure(
         [
-          {
-            type: "Koutsu",
-            hais: [HaiKind.Haku, HaiKind.Haku, HaiKind.Haku] as const,
-            furo: { type: "Pon", from: 2, nakiHai: HaiKind.Haku },
-          },
-          {
-            type: "Koutsu",
-            hais: [HaiKind.Hatsu, HaiKind.Hatsu, HaiKind.Hatsu] as const,
-            furo: { type: "Pon", from: 3, nakiHai: HaiKind.Hatsu },
-          },
-          {
-            type: "Koutsu",
-            hais: [HaiKind.Chun, HaiKind.Chun, HaiKind.Chun] as const,
-            furo: { type: "Pon", from: 1, nakiHai: HaiKind.Chun },
-          },
+          createPon("555z", 2),
+          createPon("666z", 3),
+          createPon("777z", 1),
           createShuntsu("123m"),
         ],
         createToitsu("99p"),
@@ -393,21 +378,9 @@ describe("役満フィルタリング: エッジケース", () => {
       // 東東東(ポン) 南南南(ポン) 西西西(ポン) 白白白 + 北北
       const hand = createMentsuStructure(
         [
-          {
-            type: "Koutsu",
-            hais: [HaiKind.Ton, HaiKind.Ton, HaiKind.Ton] as const,
-            furo: { type: "Pon", from: 2, nakiHai: HaiKind.Ton },
-          },
-          {
-            type: "Koutsu",
-            hais: [HaiKind.Nan, HaiKind.Nan, HaiKind.Nan] as const,
-            furo: { type: "Pon", from: 3, nakiHai: HaiKind.Nan },
-          },
-          {
-            type: "Koutsu",
-            hais: [HaiKind.Sha, HaiKind.Sha, HaiKind.Sha] as const,
-            furo: { type: "Pon", from: 1, nakiHai: HaiKind.Sha },
-          },
+          createPon("111z", 2),
+          createPon("222z", 3),
+          createPon("333z", 1),
           createKoutsu("555z"),
         ],
         createToitsu("44z"),
@@ -565,16 +538,8 @@ describe("役満フィルタリング: エッジケース", () => {
       // 東東東(ポン) 白白白(ポン) 111m 999m + 55m
       const hand = createMentsuStructure(
         [
-          {
-            type: "Koutsu",
-            hais: [HaiKind.Ton, HaiKind.Ton, HaiKind.Ton] as const,
-            furo: { type: "Pon", from: 2, nakiHai: HaiKind.Ton },
-          },
-          {
-            type: "Koutsu",
-            hais: [HaiKind.Haku, HaiKind.Haku, HaiKind.Haku] as const,
-            furo: { type: "Pon", from: 3, nakiHai: HaiKind.Haku },
-          },
+          createPon("111z", 2),
+          createPon("555z", 3),
           createKoutsu("111m"),
           createKoutsu("999m"),
         ],

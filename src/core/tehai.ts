@@ -100,16 +100,23 @@ export function validateTehai<T extends HaiKindId | HaiId>(
 }
 
 /**
+ * 手牌を構成する全ての牌（純手牌 + 副露面子の牌）を 1 つの配列にして返す（全牌の展開）。
+ *
+ * @param tehai 手牌
+ * @returns 純手牌に続けて、副露面子の牌を面子の順に並べた配列
+ */
+export function flattenTehai<T extends HaiCode | HaiId>(tehai: Tehai<T>): T[] {
+  return [...tehai.closed, ...tehai.exposed.flatMap((m) => m.hais)];
+}
+
+/**
  * 手牌を構成する牌の整合性を検証します。
  * 物理牌ID (HaiId) 使用時はIDの重複を、また牌種ごとの枚数が4枚を超えないことを確認します。
  */
 export function validateHaiConsistency<T extends HaiKindId | HaiId>(
   tehai: Tehai<T>,
 ): Result<void, DuplicatedHaiIdError | InvalidHaiQuantityError> {
-  const allHais: number[] = [
-    ...tehai.closed,
-    ...tehai.exposed.flatMap((m) => m.hais),
-  ];
+  const allHais: number[] = flattenTehai(tehai);
 
   // 1. 物理牌ID (HaiId) モードの判定 (34以上のIDが含まれるか)
   const isHaiIdMode = allHais.some((h) => h > 33);

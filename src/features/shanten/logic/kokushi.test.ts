@@ -11,23 +11,10 @@ import {
 describe("calculateKokushiShanten", () => {
   it("通常のシャンテン数が正しく計算されること (10種, 対子なし)", () => {
     // 1,9m, 1,9p, 1,9s, 東, 南, 西, 北 (10種) + 他の牌3枚 (Yaochu以外)
-    const hais = [
-      HaiKind.ManZu1,
-      HaiKind.ManZu9,
-      HaiKind.PinZu1,
-      HaiKind.PinZu9,
-      HaiKind.SouZu1,
-      HaiKind.SouZu9,
-      HaiKind.Ton,
-      HaiKind.Nan,
-      HaiKind.Sha,
-      HaiKind.Pei,
-      HaiKind.ManZu2,
-      HaiKind.ManZu3,
-      HaiKind.ManZu4, // 么九牌以外
-    ];
+    // 2萬 3萬 4萬 は么九牌以外
+    const tehai = createTehai13FromMpsz("12349m19p19s1234z");
     // 13 - 10 - 0 = 3
-    expect(calculateKokushiShanten(createTehai13(hais))).toBe(3);
+    expect(calculateKokushiShanten(tehai)).toBe(3);
   });
 
   it("対子がある場合のシャンテン数が正しく計算されること (10種 + 1対子)", () => {
@@ -36,22 +23,9 @@ describe("calculateKokushiShanten", () => {
     // m1, m9, p1, p9, s1, s9, 東(2), 南, 西, 北
     // 種類数: 10. 対子あり.
     // シャンテン = 13 - 10 - 1 = 2.
-    const hais = [
-      HaiKind.ManZu1,
-      HaiKind.ManZu9,
-      HaiKind.PinZu1,
-      HaiKind.PinZu9,
-      HaiKind.SouZu1,
-      HaiKind.SouZu9,
-      HaiKind.Ton,
-      HaiKind.Ton, // 対子
-      HaiKind.Nan,
-      HaiKind.Sha,
-      HaiKind.Pei,
-      HaiKind.ManZu2,
-      HaiKind.ManZu3, // 不要牌
-    ];
-    expect(calculateKokushiShanten(createTehai13(hais))).toBe(2);
+    // 東が対子、2萬 3萬 は不要牌
+    const tehai = createTehai13FromMpsz("1239m19p19s11234z");
+    expect(calculateKokushiShanten(tehai)).toBe(2);
   });
 
   it("聴牌（0シャンテン） - 13面待ちの場合", () => {
@@ -64,26 +38,12 @@ describe("calculateKokushiShanten", () => {
   it("聴牌（0シャンテン） - 単騎待ちの場合", () => {
     // 12種類 + 1対子 (12種類のうちの1つ).
     // 13 - 12 - 1 = 0.
-    const hais2 = [
-      HaiKind.ManZu1,
-      HaiKind.ManZu9,
-      HaiKind.PinZu1,
-      HaiKind.PinZu9,
-      HaiKind.SouZu1,
-      HaiKind.SouZu9,
-      HaiKind.Ton,
-      HaiKind.Nan,
-      HaiKind.Sha,
-      HaiKind.Pei,
-      HaiKind.Haku,
-      HaiKind.Haku, // 12種類目で対子
-      HaiKind.Hatsu, // 12種類目とは別の種類だが、リスト全体で12種類にするには...
-      // 上記だと m1,m9,p1,p9,s1,s9,東,南,西,北,白,白,發
-      // 種類: 13種類ある？ m1..s9(6) + 東南西北(4) + 白(1) + 發(1) = 12種類.
-      // 白が2枚なので対子あり.
-      // よって 13 - 12 - 1 = 0.
-    ];
-    expect(calculateKokushiShanten(createTehai13(hais2))).toBe(0);
+    // m1,m9,p1,p9,s1,s9,東,南,西,北,白,白,發
+    // 種類: m1..s9(6) + 東南西北(4) + 白(1) + 發(1) = 12種類.
+    // 白が2枚なので対子あり.
+    // よって 13 - 12 - 1 = 0.
+    const tehai = createTehai13FromMpsz("19m19p19s1234556z");
+    expect(calculateKokushiShanten(tehai)).toBe(0);
   });
 
   it("和了（-1シャンテン）の場合", () => {

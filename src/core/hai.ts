@@ -275,6 +275,30 @@ export function isSangenpai(kind: HaiKindId): boolean {
 }
 
 /**
+ * 牌種が役牌として数えられる回数を返す（役牌の重なり）。
+ *
+ * 三元牌・場風・自風のそれぞれに当たるごとに 1 と数える。場風と自風が同じ
+ * 風牌（連風牌）は 2、役牌でなければ 0。雀頭の符と平和の条件（雀頭が役牌で
+ * ないこと）がこの数え方を共有する。
+ *
+ * @param kind 判定する牌種ID
+ * @param bakaze 場風
+ * @param jikaze 自風
+ * @returns 役牌として数えられる回数（0〜2）
+ */
+export function countYakuhai(
+  kind: HaiKindId,
+  bakaze: HaiKindId,
+  jikaze: HaiKindId,
+): number {
+  return (
+    (isSangenpai(kind) ? 1 : 0) +
+    (kind === bakaze ? 1 : 0) +
+    (kind === jikaze ? 1 : 0)
+  );
+}
+
+/**
  * 么九牌（1,9,字牌）の牌種IDセット
  */
 export const YAOCHU_KIND_IDS = [
