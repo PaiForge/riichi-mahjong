@@ -6,7 +6,7 @@ import type {
   Toitsu,
 } from "../../../../../types";
 import type { HouraContext } from "../../../../yaku/types";
-import { isSangenpai, isYaochu } from "../../../../../core/hai";
+import { countYakuhai, isYaochu } from "../../../../../core/hai";
 import { type Fu, MENTSU_INDICES } from "../../../../../types";
 import { classifyMachi, type MachiType } from "../../../../../core/machi";
 import { isOpenMentsu } from "../../../../../core/agari";
@@ -78,10 +78,7 @@ function calculateJantouFu(
 ): number {
   const headHai = jantou.hais[0];
 
-  const yakuhaiMatches =
-    (isSangenpai(headHai) ? 1 : 0) +
-    (headHai === context.bakaze ? 1 : 0) +
-    (headHai === context.jikaze ? 1 : 0);
+  const yakuhaiMatches = countYakuhai(headHai, context.bakaze, context.jikaze);
   const fu = yakuhaiMatches * FU_JANTOU.YAKUHAI;
 
   const doubleWindCap =
