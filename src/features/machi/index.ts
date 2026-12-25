@@ -1,5 +1,6 @@
 import { HAI_KIND_IDS, type HaiKindId, type Tehai13 } from "../../types";
 import { countHaiKind } from "../../core/hai-count";
+import { flattenTehai } from "../../core/tehai";
 import { calculateMentsuTeShanten } from "../shanten";
 
 /**
@@ -13,11 +14,7 @@ export function getUkeire(tehai: Tehai13): HaiKindId[] {
   const currentShanten = calculateMentsuTeShanten(tehai);
 
   // 手牌の全ての牌（純手牌 + 副露）をカウント
-  const allHais: HaiKindId[] = [
-    ...tehai.closed,
-    ...tehai.exposed.flatMap((m) => m.hais),
-  ];
-  const haiCounts = countHaiKind(allHais);
+  const haiCounts = countHaiKind(flattenTehai(tehai));
 
   // 全34種の牌について、1枚加えてシャンテン数が下がるか試す
   return HAI_KIND_IDS.filter((tile) => {

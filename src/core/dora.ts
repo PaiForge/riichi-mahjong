@@ -1,5 +1,6 @@
 import { HAI_KIND_IDS, HaiKind, type HaiKindId, type Tehai } from "../types";
 import { KAZEHAI_KIND_IDS, SANGENPAI_KIND_IDS } from "./hai";
+import { flattenTehai } from "./tehai";
 
 /**
  * 数牌スートの循環列（1→2→...→9→1）を生成する
@@ -48,7 +49,7 @@ export function countDora(
   indicators: readonly HaiKindId[],
 ): number {
   const doraHais = indicators.map(getDoraNext);
-  const allHais = [...tehai.closed, ...tehai.exposed.flatMap((m) => m.hais)];
+  const allHais = flattenTehai(tehai);
 
   // TODO: Add Akadora counting logic here
 
