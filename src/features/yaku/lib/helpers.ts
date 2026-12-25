@@ -15,7 +15,7 @@ import {
   kindIdToNumberIndex,
   kindIdToSuitIndex,
 } from "../../../core/hai";
-import { isCompletedByAgari } from "../../../core/agari";
+import { isOpenMentsu } from "../../../core/agari";
 
 /**
  * 面子手の手牌枠（雀頭 + 4面子）を1つの配列として取得する。
@@ -66,10 +66,8 @@ export const extractKantsu = (hand: HouraStructure): readonly Kantsu[] => {
  * 手牌の刻子・槓子のうち、暗刻の数をカウントする
  * 四暗刻・三暗刻などの判定に使用
  *
- * 副露していない刻子・槓子は暗刻だが、ロン和了で和了牌が完成させた刻子
- * （`hand.agari` が指す面子）だけは明刻になる。「和了牌を含む刻子」で
- * 判定しないのは、同じ牌が順子にも入る手（例: 111m 123m の 1m）で、順子に
- * 入れた解釈では刻子が暗刻のまま残るため。
+ * 明刻（明槓）扱いでない刻子・槓子を暗刻として数える。明刻扱いの条件
+ * （副露、またはロン和了で和了牌が完成させた刻子）は {@link isOpenMentsu} を参照。
  */
 export const countAnkou = (
   hand: HouraStructure,
@@ -80,9 +78,8 @@ export const countAnkou = (
   }
 
   return MENTSU_INDICES.filter((index) => {
-    const mentsu = hand.fourMentsu[index];
-    if (mentsu.type === "Shuntsu" || mentsu.furo) return false;
-    return context.isTsumo === true || !isCompletedByAgari(hand, index);
+    if (hand.fourMentsu[index].type === "Shuntsu") return false;
+    return !isOpenMentsu(hand, index, context.isTsumo);
   }).length;
 };
 

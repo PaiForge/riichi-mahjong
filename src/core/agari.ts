@@ -111,6 +111,29 @@ export function isCompletedByAgari(
 }
 
 /**
+ * 面子が明刻（明槓）扱いになるか判定する (isOpenMentsu)
+ *
+ * 副露している場合に加え、ロン和了で和了牌が完成させた刻子も明刻扱いとなる。
+ * 「和了牌を含む刻子」ではなく「和了牌で完成した刻子」で判定するのは、
+ * 同じ牌が順子にも入る手（例: 222m 234m の 2m）で、順子に入れた解釈では
+ * 刻子が暗刻のまま残るため。どちらの解釈を採るかは高点法で決まる。
+ * 符の計算と暗刻数の判定（三暗刻・四暗刻）の両方がこの規則を使う。
+ *
+ * @param hand 面子手の和了構造
+ * @param index 判定する面子の位置
+ * @param isTsumo ツモ和了なら true（未指定はロン和了として扱う）
+ * @returns 明刻（明槓）扱いなら true
+ */
+export function isOpenMentsu(
+  hand: Readonly<MentsuHouraStructure>,
+  index: MentsuIndex,
+  isTsumo: boolean | undefined,
+): boolean {
+  if (hand.fourMentsu[index].furo) return true;
+  return isTsumo !== true && isCompletedByAgari(hand, index);
+}
+
+/**
  * 雀頭で和了した（単騎待ち）か判定する (isTankiAgari)
  */
 export function isTankiAgari(hand: Readonly<MentsuHouraStructure>): boolean {

@@ -9,7 +9,7 @@ import type { HouraContext } from "../../../../yaku/types";
 import { isSangenpai, isYaochu } from "../../../../../core/hai";
 import { type Fu, MENTSU_INDICES } from "../../../../../types";
 import { classifyMachi, type MachiType } from "../../../../../core/machi";
-import { isCompletedByAgari } from "../../../../../core/agari";
+import { isOpenMentsu } from "../../../../../core/agari";
 import {
   FU_BASE,
   FU_KOUTSU,
@@ -46,24 +46,6 @@ function roundUpToFu(sum: number): Fu {
 }
 
 /**
- * 面子が明刻（明槓）扱いになるか判定する。
- *
- * 副露している場合に加え、ロン和了で和了牌が完成させた刻子も明刻扱いとなる。
- * 「和了牌を含む刻子」ではなく「和了牌で完成した刻子」で判定するのは、
- * 同じ牌が順子にも入る手（例: 222m 234m の 2m）で、順子に入れた解釈では
- * 刻子が暗刻のまま残るため。どちらの解釈を採るかは高点法で決まる。
- */
-function isOpenMentsu(
-  hand: MentsuHouraStructure,
-  index: MentsuIndex,
-  context: HouraContext,
-): boolean {
-  const mentsu = hand.fourMentsu[index];
-  if (mentsu.furo) return true;
-  return !context.isTsumo && isCompletedByAgari(hand, index);
-}
-
-/**
  * 面子1つの符を計算する。順子は0符。
  * 刻子・槓子は「么九牌か数牌か」×「明か暗か」で符が決まる。
  */
@@ -76,7 +58,7 @@ function calculateSingleMentsuFu(
   if (mentsu.type === "Shuntsu") return 0;
 
   const table = mentsu.type === "Koutsu" ? FU_KOUTSU : FU_KANTSU;
-  const isOpen = isOpenMentsu(hand, index, context);
+  const isOpen = isOpenMentsu(hand, index, context.isTsumo);
 
   if (isYaochu(mentsu.hais[0])) {
     return isOpen ? table.YAOCHU_OPEN : table.YAOCHU_CLOSED;
