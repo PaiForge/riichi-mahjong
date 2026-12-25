@@ -12,7 +12,8 @@
 
 ## 対応仕様 (Supported Specifications)
 
-- **手牌表記法**: [Extended MPSZ](https://github.com/PaiForge/extended-mpsz) **2.0（Draft）**
+- **手牌表記法**: [Extended MPSZ](https://github.com/PaiForge/extended-mpsz) **2.0.1（Draft）**
+  - 仕様の[適合性テスト](docs/extended-mpsz.md#適合性テスト)で受理・拒否・正規形を CI で検証しています。
   - `parseMpsz` / `parseExtendedMpsz` が仕様どおりに解釈し、`formatMpsz` が第 7 節の正規形に変換します。
   - 旧仕様（Extended MSPZ 1.x）の表記（方向注釈のない `[123m]` など）は受理しません。移行手順は [CHANGELOG](CHANGELOG.md) を参照してください。
 

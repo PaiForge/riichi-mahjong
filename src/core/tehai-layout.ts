@@ -99,13 +99,11 @@ export function sortHouraBlocksByTehai(
 ): readonly HouraBlock[] {
   const blocks: readonly HouraBlock[] = [
     { kind: "Jantou", block: structure.jantou },
-    ...MENTSU_INDICES.map(
-      (index): HouraBlock => ({
-        kind: "Mentsu",
-        index,
-        block: structure.fourMentsu[index],
-      }),
-    ),
+    ...MENTSU_INDICES.map((index): HouraBlock => ({
+      kind: "Mentsu",
+      index,
+      block: structure.fourMentsu[index],
+    })),
   ];
   return sortBlocksByTehai(blocks, (b) => ({
     hais: b.block.hais,

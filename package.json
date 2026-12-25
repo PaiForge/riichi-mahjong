@@ -1,6 +1,6 @@
 {
   "name": "@pai-forge/riichi-mahjong",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "type": "module",
   "publishConfig": {
     "access": "public"
@@ -26,8 +26,8 @@
     "test:acceptance": "vitest run tests/acceptance",
     "build": "vite build",
     "typecheck": "tsc -p tsconfig.check.json",
-    "lint": "eslint src --max-warnings=0",
-    "lint:fix": "eslint src --fix",
+    "lint": "oxlint src --deny-warnings",
+    "lint:fix": "oxlint src --fix",
     "format": "prettier --write src",
     "prepare": "husky",
     "prepublishOnly": "npm run build"
@@ -41,28 +41,24 @@
   "license": "ISC",
   "description": "Riichi Mahjong Logic Library",
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "@microsoft/api-extractor": "^7.61.2",
     "@types/node": "^25.9.13",
-    "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsdoc": "^61.7.1",
-    "globals": "^16.5.0",
     "husky": "^9.1.7",
-    "lint-staged": "^16.4.0",
-    "prettier": "^3.7.4",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.77.0",
-    "vite": "^7.3.8",
-    "vite-plugin-dts": "^5.1.2",
-    "vitest": "^4.1.12"
+    "lint-staged": "^17.7.1",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "^3.10.3",
+    "rolldown-plugin-dts": "^0.31.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "lint-staged": {
-    "*.{ts,js}": [
-      "eslint --fix",
+    "*.{ts,mts,js}": [
+      "oxlint --fix --no-error-on-unmatched-pattern",
       "prettier --write"
     ],
     "*.json": [
@@ -71,11 +67,5 @@
   },
   "dependencies": {
     "neverthrow": "^8.2.0"
-  },
-  "pnpm": {
-    "overrides": {
-      "@microsoft/api-extractor>semver": "^7.8.6",
-      "@rushstack/node-core-library>semver": "^7.8.6"
-    }
   }
 }

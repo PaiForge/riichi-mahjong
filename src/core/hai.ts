@@ -57,7 +57,7 @@ export function validateHaiId(
     );
   }
   // 範囲検証済みのため Branded Type への付与は安全
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return ok(value as HaiId);
 }
 
@@ -186,7 +186,7 @@ export function haiIdToKindId(id: HaiId): HaiKindId {
   // 各スートは 4 枚 × 9 種（字牌は 7 種）で隙間なく並ぶため、
   // 範囲ごとの場合分けは floor(id / 4) に一致する。
   // HaiId は validateHaiId で 0〜135 に検証済みのため、結果は常に 0〜33 に収まる。
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return Math.floor(id / 4) as HaiKindId;
 }
 
