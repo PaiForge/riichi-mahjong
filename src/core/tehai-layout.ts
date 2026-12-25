@@ -8,6 +8,7 @@ import type {
 import { MENTSU_INDICES } from "../types";
 import { compareHaiCode, sortHaiCodes } from "./hai";
 import { isAnkan } from "./mentsu";
+import { compareLexicographically } from "../utils/compare";
 
 /**
  * 手牌のブロック (TehaiBlock)
@@ -20,24 +21,6 @@ export interface TehaiBlock {
   readonly hais: readonly HaiCode[];
   /** 手牌の右に晒すブロック（副露・暗槓）なら true */
   readonly isExposed: boolean;
-}
-
-/**
- * 理牌した牌の列どうしを辞書順に比較する。一方が他方の接頭辞なら短い方が先。
- */
-function compareSortedHais(
-  a: readonly HaiCode[],
-  b: readonly HaiCode[],
-): number {
-  const common = Math.min(a.length, b.length);
-  for (let i = 0; i < common; i += 1) {
-    const ha = a[i];
-    const hb = b[i];
-    if (ha === undefined || hb === undefined) break;
-    const diff = compareHaiCode(ha, hb);
-    if (diff !== 0) return diff;
-  }
-  return a.length - b.length;
 }
 
 /**
@@ -68,7 +51,9 @@ export function sortBlocksByTehai<B>(
   });
   const closed = described
     .filter((d) => !d.isExposed)
-    .sort((a, b) => compareSortedHais(a.sortedHais, b.sortedHais));
+    .sort((a, b) =>
+      compareLexicographically(a.sortedHais, b.sortedHais, compareHaiCode),
+    );
   const exposed = described.filter((d) => d.isExposed);
   return [...closed, ...exposed].map((d) => d.block);
 }
@@ -114,11 +99,13 @@ export function sortHouraBlocksByTehai(
 ): readonly HouraBlock[] {
   const blocks: readonly HouraBlock[] = [
     { kind: "Jantou", block: structure.jantou },
-    ...MENTSU_INDICES.map((index): HouraBlock => ({
-      kind: "Mentsu",
-      index,
-      block: structure.fourMentsu[index],
-    })),
+    ...MENTSU_INDICES.map(
+      (index): HouraBlock => ({
+        kind: "Mentsu",
+        index,
+        block: structure.fourMentsu[index],
+      }),
+    ),
   ];
   return sortBlocksByTehai(blocks, (b) => ({
     hais: b.block.hais,
