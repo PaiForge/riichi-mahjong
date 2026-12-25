@@ -3,8 +3,9 @@ import tseslint from "typescript-eslint";
 import jsdoc from "eslint-plugin-jsdoc";
 import prettier from "eslint-config-prettier";
 import globals from "globals";
+import { defineConfig } from "eslint/config";
 
-export default tseslint.config(
+export default defineConfig(
   {
     // tools/ は配布物にもテストにも含まれない開発用スクリプト（node で直接実行する）
     // tests/acceptance/*.generated.ts は tools/score-cases/freeze.ts が生成する
@@ -18,8 +19,8 @@ export default tseslint.config(
     ],
   },
   js.configs.recommended,
-  ...tseslint.configs.strictTypeChecked,
-  ...tseslint.configs.stylisticTypeChecked,
+  tseslint.configs.strictTypeChecked,
+  tseslint.configs.stylisticTypeChecked,
   {
     languageOptions: {
       ecmaVersion: 2022,
