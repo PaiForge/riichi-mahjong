@@ -124,7 +124,7 @@ export function withAgari(
  */
 export function unwrapOrThrow<T, E extends Error>(
   // Result は neverthrow のクラスであり readonly 化できないため許容する
-  // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
+  // oxlint-disable-next-line typescript/prefer-readonly-parameter-types
   result: Result<T, E>,
 ): T {
   if (result.isErr()) throw result.error;
@@ -174,7 +174,7 @@ export function createMentsu<T extends HaiCode | HaiId>(
   type: MentsuType,
   hais: readonly T[],
 ): Mentsu<T> {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return { type, hais } as unknown as Mentsu<T>;
 }
 
@@ -190,7 +190,7 @@ export function createTehai(mpszString: string): Tehai14 {
   const tehai = tehaiToHaiKindId(unwrapOrThrow(parseExtendedMpsz(mpszString)));
 
   // ファクトリ関数内での as 使用は許容
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return tehai as Tehai14;
 }
 
@@ -344,7 +344,7 @@ export function createShuntsu(mpsz: string): Shuntsu {
   }
 
   // isValidShuntsu ensures it is a valid Tuple3 of HaiKindId
-  /* eslint-disable-next-line @typescript-eslint/consistent-type-assertions */
+  /* oxlint-disable-next-line typescript/consistent-type-assertions */
   const validIds = ids as unknown as [HaiKindId, HaiKindId, HaiKindId];
 
   return {

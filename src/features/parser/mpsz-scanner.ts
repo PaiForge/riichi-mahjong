@@ -90,8 +90,7 @@ function isAnnotation(char: string): char is Annotation {
 interface ScanState {
   readonly blocks: readonly ScannedBlock[];
   readonly enclosure:
-    | { readonly kind: BlockKind; readonly closing: string }
-    | undefined;
+    { readonly kind: BlockKind; readonly closing: string } | undefined;
   readonly tiles: readonly ScannedTile[];
   readonly suit: Suit | undefined;
 }

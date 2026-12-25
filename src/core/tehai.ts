@@ -18,10 +18,7 @@ import type {
 import { haiCodeToKindId, haiIdToKindId, sortHaiCodes } from "./hai";
 
 export type TehaiError =
-  | ShoushaiError
-  | TahaiError
-  | InvalidHaiQuantityError
-  | DuplicatedHaiIdError;
+  ShoushaiError | TahaiError | InvalidHaiQuantityError | DuplicatedHaiIdError;
 
 /**
  * 手牌の有効枚数を計算します。
@@ -72,7 +69,7 @@ export function validateTehai13<T extends HaiKindId | HaiId>(
 ): Result<Tehai13<T>, TehaiError> {
   return validateTehaiStructure(tehai, 13, 13).map(
     (validated) =>
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       validated as Tehai13<T>,
   );
 }
@@ -88,7 +85,7 @@ export function validateTehai14<T extends HaiKindId | HaiId>(
 ): Result<Tehai14<T>, TehaiError> {
   return validateTehaiStructure(tehai, 14, 14).map(
     (validated) =>
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      // oxlint-disable-next-line typescript/consistent-type-assertions
       validated as Tehai14<T>,
   );
 }
@@ -145,7 +142,7 @@ export function validateHaiConsistency<T extends HaiKindId | HaiId>(
   // 2. 牌種ごとの枚数チェック (各種最大4枚)
   const counts = new Map<number, number>();
   for (const hai of allHais) {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    // oxlint-disable-next-line typescript/consistent-type-assertions
     const kind: number = isHaiIdMode ? haiIdToKindId(hai as HaiId) : hai;
 
     const current = counts.get(kind) ?? 0;
