@@ -12,21 +12,13 @@
  * フラグの無いケースは既定ルールでも同じ期待値で検証できる。
  */
 import fs from "node:fs";
+import type { Outcome } from "./compare.ts";
 import type { GeneratedCase } from "./generate.ts";
 
 interface MatchedEntry {
   readonly key: string;
   readonly case: GeneratedCase;
-  readonly outcome:
-    | { readonly noYaku: true }
-    | {
-        readonly noYaku: false;
-        readonly han: number;
-        readonly fu: number;
-        readonly total: number;
-        readonly yaku: readonly string[];
-        readonly isYakuman: boolean;
-      };
+  readonly outcome: Outcome;
 }
 
 const KAZE_ID = { Ton: 27, Nan: 28, Sha: 29, Pei: 30 } as const;
@@ -37,7 +29,7 @@ const YAKUMAN_HAN = 13;
  * - W: 場風＝自風で、その風牌が純手牌に 2 枚以上ある（雀頭になりうる）
  * - Y: 役満が 2 つ以上成立している（合算の有無で支払いが変わる）
  */
-function sensitivity(c: GeneratedCase, o: MatchedEntry["outcome"]): string {
+function sensitivity(c: GeneratedCase, o: Outcome): string {
   let flags = "";
   if (c.bakaze === c.jikaze) {
     const meldTiles = new Set(c.melds.flatMap((m) => m.tiles136));
@@ -56,7 +48,7 @@ function sensitivity(c: GeneratedCase, o: MatchedEntry["outcome"]): string {
   return flags;
 }
 
-function toLine(c: GeneratedCase, o: MatchedEntry["outcome"]): string {
+function toLine(c: GeneratedCase, o: Outcome): string {
   const expected = o.noYaku
     ? "null"
     : JSON.stringify([
