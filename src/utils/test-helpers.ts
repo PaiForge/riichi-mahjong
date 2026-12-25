@@ -21,6 +21,7 @@ import type { DetectYakuConfig, HouraContext } from "../features/yaku/types";
 import type { ScoreCalculationConfig } from "../features/score/types";
 import { HaiKind } from "../types";
 import type {
+  Tacha,
   Shuntsu,
   Koutsu,
   Toitsu,
@@ -361,6 +362,21 @@ export function createKoutsu(mpsz: string): Koutsu {
   return {
     type: "Koutsu",
     hais: ids,
+  };
+}
+
+/**
+ * テスト用のポンした刻子（明刻）を作成します。
+ * 鳴いた牌は刻子の牌と同じ牌種になります。
+ *
+ * @param mpsz 刻子の 3 枚 (例: "555z")
+ * @param from 鳴き元
+ */
+export function createPon(mpsz: string, from: Tacha): Koutsu {
+  const koutsu = createKoutsu(mpsz);
+  return {
+    ...koutsu,
+    furo: { type: "Pon", from, nakiHai: koutsu.hais[0] },
   };
 }
 
