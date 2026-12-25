@@ -2,7 +2,13 @@ import type { CompletedMentsu, Furo, HaiCode, Tacha, Tehai } from "../../types";
 import { Tacha as TachaValue } from "../../types";
 import { compareHaiCode } from "../../core/hai";
 import { haiCodeToNotation, suitOrder, type HaiNotation } from "./mpsz-hai";
-import { SUITS, type Annotation, type Suit } from "./mpsz-scanner";
+import {
+  ENCLOSURE_CHARS,
+  SUITS,
+  type Annotation,
+  type EnclosureKind,
+  type Suit,
+} from "./mpsz-scanner";
 
 /** 鳴き元 → 方向注釈 */
 const DIRECTION_OF_TACHA: Readonly<Record<Tacha, Annotation>> = {
@@ -12,15 +18,10 @@ const DIRECTION_OF_TACHA: Readonly<Record<Tacha, Annotation>> = {
 };
 
 /** 括弧の種類の整列順（SPEC 7.4 のキー 3: `[` → `{` → `(`） */
-const ENCLOSURE_ORDER = { open: 0, kakan: 1, ankan: 2 } as const;
-type EnclosureKind = keyof typeof ENCLOSURE_ORDER;
-
-const ENCLOSURE_CHARS: Readonly<
-  Record<EnclosureKind, { readonly open: string; readonly close: string }>
-> = {
-  open: { open: "[", close: "]" },
-  kakan: { open: "{", close: "}" },
-  ankan: { open: "(", close: ")" },
+const ENCLOSURE_ORDER: Readonly<Record<EnclosureKind, number>> = {
+  open: 0,
+  kakan: 1,
+  ankan: 2,
 };
 
 /** 正規形に整列済みの、注釈付きの牌 */
