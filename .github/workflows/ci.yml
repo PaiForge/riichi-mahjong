@@ -40,9 +40,8 @@ jobs:
       - name: Test
         run: pnpm test
 
-      # 受け入れテスト。参照実装（Python mahjong）と突き合わせて凍結した期待値
-      # （tests/acceptance/score-golden-cases.generated.ts）と比較するだけなので
-      # Docker は不要。期待値の再生成手順は docs/testing-policy.md を参照
+      # 点数計算の期待値と Extended MPSZ の適合性データは取り込み済み。
+      # 更新手順は docs/testing-policy.md を参照。
       - name: Acceptance test
         run: pnpm test:acceptance
 
