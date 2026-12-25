@@ -8,8 +8,10 @@ import { ALL_YAKU_DEFINITIONS } from "./definitions";
  * 麻雀において役満は13翻以上と定義される。
  * 数え役満（通常役の合計が13翻以上）とは異なり、
  * ここでは個々の役が単体で持つ翻数が13以上であるかを判定する基準として使用する。
+ * 役満役の翻数はこの値の倍数（役満 = 13、ダブル役満 = 26）なので、
+ * 役満単位（`getYakumanMultiplier`）の算出にも同じ値を使う。
  */
-const YAKUMAN_HAN_THRESHOLD = 13;
+export const YAKUMAN_HAN_THRESHOLD = 13;
 
 /**
  * 単一の和了構造に対して役を判定する

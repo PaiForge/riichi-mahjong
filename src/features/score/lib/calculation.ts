@@ -5,6 +5,7 @@ import type {
   YakumanRuleConfig,
 } from "../../../types";
 import type { Hansu, YakuName } from "../../yaku/types";
+import { YAKUMAN_HAN_THRESHOLD } from "../../yaku/lib/detect";
 import type { FuResult } from "./fu/types";
 import {
   BASE_SCORE_KIRIAGE_MANGAN,
@@ -84,8 +85,8 @@ export function getYakumanMultiplier(
   ruleConfig?: Readonly<YakumanRuleConfig>,
 ): number {
   const units = yakuResult
-    .filter(([, han]) => han >= HAN_YAKUMAN)
-    .map(([, han]) => han / HAN_YAKUMAN);
+    .filter(([, han]) => han >= YAKUMAN_HAN_THRESHOLD)
+    .map(([, han]) => han / YAKUMAN_HAN_THRESHOLD);
   if (units.length === 0) return 0;
   return ruleConfig?.fukugouYakuman === true
     ? units.reduce((sum, unit) => sum + unit, 0)
