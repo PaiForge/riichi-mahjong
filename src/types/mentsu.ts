@@ -99,7 +99,7 @@ interface BaseMentsu<T extends HaiCode | HaiId> {
    * 各面子型（Shuntsu等）において固定長タプル（例: `[T, T, T]`）として再定義することで、
    * 面子の種類ごとの正しい牌枚数（順子なら3枚、槓子なら4枚など）を型レベルで強制します。
    */
-  hais: readonly T[];
+  readonly hais: readonly T[];
 }
 
 /**
