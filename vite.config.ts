@@ -17,6 +17,9 @@ export default defineConfig({
       fileName: "index",
     },
     rollupOptions: {
+      // dependencies は利用側の node_modules から解決させる。同梱すると、型定義
+      // （neverthrow から Result を import する）と実体のクラスが別物になる
+      external: ["neverthrow"],
       output: {
         preserveModules: false,
       },
