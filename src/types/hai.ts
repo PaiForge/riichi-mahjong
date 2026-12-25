@@ -158,9 +158,7 @@ export const HaiType = {
 export type HaiType = (typeof HaiType)[keyof typeof HaiType];
 
 export type Suupai =
-  | typeof HaiType.Manzu
-  | typeof HaiType.Pinzu
-  | typeof HaiType.Souzu;
+  typeof HaiType.Manzu | typeof HaiType.Pinzu | typeof HaiType.Souzu;
 
 export type Jihai = typeof HaiType.Jihai;
 

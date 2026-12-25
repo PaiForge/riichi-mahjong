@@ -18,10 +18,7 @@ import type {
 import { haiCodeToKindId, haiIdToKindId, sortHaiCodes } from "./hai";
 
 export type TehaiError =
-  | ShoushaiError
-  | TahaiError
-  | InvalidHaiQuantityError
-  | DuplicatedHaiIdError;
+  ShoushaiError | TahaiError | InvalidHaiQuantityError | DuplicatedHaiIdError;
 
 /**
  * 手牌の有効枚数を計算します。

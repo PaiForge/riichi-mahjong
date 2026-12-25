@@ -154,9 +154,7 @@ export type Tatsu<T extends HaiCode | HaiId = HaiKindId> = BaseMentsu<T> & {
  * - 槓子 (Kantsu)
  */
 export type CompletedMentsu<T extends HaiCode | HaiId = HaiKindId> =
-  | Shuntsu<T>
-  | Koutsu<T>
-  | Kantsu<T>;
+  Shuntsu<T> | Koutsu<T> | Kantsu<T>;
 
 /**
  * 未完成面子 (IncompletedMentsu)
@@ -164,8 +162,7 @@ export type CompletedMentsu<T extends HaiCode | HaiId = HaiKindId> =
  * - 塔子 (Tatsu)
  */
 export type IncompletedMentsu<T extends HaiCode | HaiId = HaiKindId> =
-  | Toitsu<T>
-  | Tatsu<T>;
+  Toitsu<T> | Tatsu<T>;
 
 /**
  * 面子 (Mentsu)
@@ -173,5 +170,4 @@ export type IncompletedMentsu<T extends HaiCode | HaiId = HaiKindId> =
  * 広義の面子（ブロック）。指定がない場合は HaiKindId のリストを持つ。
  */
 export type Mentsu<T extends HaiCode | HaiId = HaiKindId> =
-  | CompletedMentsu<T>
-  | IncompletedMentsu<T>;
+  CompletedMentsu<T> | IncompletedMentsu<T>;
