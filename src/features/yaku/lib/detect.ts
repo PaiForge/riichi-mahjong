@@ -36,9 +36,9 @@ export function detectYakuForStructure(
   // 一般ルール: 役満（13翻以上）が成立した場合、役満未満の通常役は複合しない。
   // 複数の役満が同時に成立した場合（例: 字一色 + 大四喜）、全ての役満を返す。
   //
-  // NOTE: 複数役満の同時成立をダブル役満・トリプル役満として合算する特殊ルールには
-  // 現在未対応。現在の実装では個々の役満をそのまま返しており、合算してダブル役満等
-  // として扱う処理は行っていない。
+  // ここでは個々の役満をそのまま返す。複数の役満をダブル役満・トリプル役満として
+  // 合算するかどうかはルール設定（`fukugouYakuman`）で決まり、点数計算側
+  // （`getYakumanMultiplier`）が扱う。
   const hasYakuman = result.some(([, han]) => han >= YAKUMAN_HAN_THRESHOLD);
   if (hasYakuman) {
     return result.filter(([, han]) => han >= YAKUMAN_HAN_THRESHOLD);
