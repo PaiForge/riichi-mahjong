@@ -75,7 +75,7 @@ describe("calculateShanten (Integration)", () => {
         exposed: [],
       };
       // Note: calculateShanten calls validateTehai13
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument
+      // oxlint-disable-next-line typescript/no-explicit-any, typescript/no-unsafe-argument
       const res = calculateShanten(badTehai as any);
       expect(res.isErr()).toBe(true);
     });

@@ -16,7 +16,7 @@ export function countHaiKind(hais: readonly HaiKindId[]): HaiKindDistribution {
   for (const hai of hais) {
     counts[hai] = (counts[hai] ?? 0) + 1;
   }
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/consistent-type-assertions
   return counts as unknown as HaiKindDistribution;
 }
 
