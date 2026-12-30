@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { getDoraNext, countDora } from "./dora";
-import { HaiKind } from "../types";
-import { createTehai } from "../utils/test-helpers";
+import { getDoraNext, getDoraHai, countDora } from "./dora";
+import { HAI_KIND_IDS, HaiKind } from "../types";
+import {
+  createScoreCalculationConfig,
+  createTehai,
+} from "../utils/test-helpers";
 
 describe("dora", () => {
   describe("getDoraNext", () => {
@@ -82,6 +85,100 @@ describe("dora", () => {
       // For tile 1m: matches dora[0] (+1), dora[1] (+1). Total +2.
       // Valid.
       expect(countDora(tehai, indicators)).toBe(6);
+    });
+  });
+
+  describe("getDoraHai", () => {
+    it("ルール設定が無ければ全34牌種で getDoraNext と一致すること", () => {
+      expect(HAI_KIND_IDS).toHaveLength(34);
+      for (const indicator of HAI_KIND_IDS) {
+        expect(getDoraHai(indicator)).toBe(getDoraNext(indicator));
+        expect(getDoraHai(indicator, {})).toBe(getDoraNext(indicator));
+        expect(getDoraHai(indicator, { manzuDoraCycle: "all" })).toBe(
+          getDoraNext(indicator),
+        );
+      }
+    });
+
+    it("萬子が老頭牌だけの送りでは一萬の次が九萬、九萬の次が一萬になること", () => {
+      const ruleConfig = { manzuDoraCycle: "routou" } as const;
+
+      expect(getDoraHai(HaiKind.ManZu1, ruleConfig)).toBe(HaiKind.ManZu9);
+      expect(getDoraHai(HaiKind.ManZu9, ruleConfig)).toBe(HaiKind.ManZu1);
+    });
+
+    it("萬子が老頭牌だけの送りでも筒子・索子・字牌は標準の送りのままであること", () => {
+      const others = HAI_KIND_IDS.filter((kind) => kind > HaiKind.ManZu9);
+
+      expect(others).toHaveLength(25);
+      for (const indicator of others) {
+        expect(getDoraHai(indicator, { manzuDoraCycle: "routou" })).toBe(
+          getDoraNext(indicator),
+        );
+      }
+    });
+
+    it("萬子が老頭牌だけの送りでも、卓に無い二萬の表示牌には標準の送りの三萬を返すこと", () => {
+      expect(getDoraHai(HaiKind.ManZu2, { manzuDoraCycle: "routou" })).toBe(
+        HaiKind.ManZu3,
+      );
+    });
+  });
+
+  describe("countDora の数え方の設定 (CountDoraOptions)", () => {
+    // 北を2枚含む手
+    const peiTehai = createTehai("123m456p789s11144z");
+    // 九萬を2枚、一萬を含まない手
+    const kyuumanTehai = createTehai("99m123456p789s111z");
+
+    it("第3引数を省略すると、空の設定や抜き0枚と同じく手牌のドラだけを数えること", () => {
+      const indicators = [HaiKind.Sha, HaiKind.PinZu3];
+
+      // 北2枚 + 4p 1枚
+      expect(countDora(peiTehai, indicators)).toBe(3);
+      expect(countDora(peiTehai, indicators, {})).toBe(3);
+      expect(countDora(peiTehai, indicators, { nukiPeiCount: 0 })).toBe(3);
+    });
+
+    it("表示牌が西なら、手牌の北に抜いた北の枚数を足すこと", () => {
+      // 手牌の北2枚 + 抜いた北2枚（抜いた北そのものの翻は含まない）
+      expect(countDora(peiTehai, [HaiKind.Sha], { nukiPeiCount: 2 })).toBe(4);
+    });
+
+    it("西の表示牌が2枚あれば、抜いた北1枚につき2を足すこと", () => {
+      const indicators = [HaiKind.Sha, HaiKind.Sha];
+      const base = countDora(peiTehai, indicators);
+
+      expect(countDora(peiTehai, indicators, { nukiPeiCount: 1 })).toBe(
+        base + 2,
+      );
+    });
+
+    it("表示牌が西以外なら、抜いた北そのものの翻も含めて何も足さないこと", () => {
+      expect(countDora(peiTehai, [], { nukiPeiCount: 4 })).toBe(0);
+      // 表示牌が北ならドラは東（手牌に3枚）
+      expect(countDora(peiTehai, [HaiKind.Pei], { nukiPeiCount: 4 })).toBe(3);
+    });
+
+    it("萬子が老頭牌だけの送りでは、表示牌が一萬のとき手牌の九萬を数えること", () => {
+      expect(countDora(kyuumanTehai, [HaiKind.ManZu1])).toBe(0);
+      expect(
+        countDora(kyuumanTehai, [HaiKind.ManZu1], {
+          ruleConfig: { manzuDoraCycle: "routou" },
+        }),
+      ).toBe(2);
+    });
+
+    it("点数計算コンフィグをそのまま渡して裏ドラを数えられること", () => {
+      const config = createScoreCalculationConfig({
+        nukiPeiCount: 1,
+        ruleConfig: { manzuDoraCycle: "routou", kiriageMangan: true },
+      });
+
+      // 九萬2枚 + 抜いた北1枚に重なる分
+      expect(
+        countDora(kyuumanTehai, [HaiKind.ManZu1, HaiKind.Sha], config),
+      ).toBe(3);
     });
   });
 });

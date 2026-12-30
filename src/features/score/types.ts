@@ -58,10 +58,11 @@ export interface CalculateScoreConfig {
   /** ツモ和了かどうか */
   readonly isTsumo: boolean;
   /**
-   * ルール差分設定（任意）。未指定時は標準ルール（切り上げ満貫なし）。
+   * ルール差分設定（任意）。未指定時は標準ルール（切り上げ満貫なし・
+   * 四人麻雀のツモの支払い）。
    *
-   * 翻数・符からの計算で影響するのは点数区分のルール
-   * （{@link ScoreLevelRuleConfig}）のみ。
+   * 翻数・符からの計算で影響するのは点数区分（{@link ScoreLevelRuleConfig}）と
+   * 支払い方式（{@link PaymentRuleConfig}）のみ。
    */
   readonly ruleConfig?: RuleConfig;
   /**
@@ -85,6 +86,15 @@ export interface KoTsumo {
   readonly type: "koTsumo";
   /** [子の支払い, 親の支払い] */
   readonly amount: readonly [number, number];
+  /**
+   * 支払う子の人数。省略時は 2（四人麻雀）
+   *
+   * 三人麻雀の支払い方式では、親のほかに支払う子は1人なので 1 になる。
+   * 支払い結果だけから合計（{@link getPaymentTotal}）を出せるように持たせて
+   * いる。四人麻雀の支払いでは、支払いを厳密に比較している利用側の結果が
+   * 変わらないよう、`undefined` を入れるのではなくキーごと出さない。
+   */
+  readonly koPayerCount?: 1 | 2;
 }
 
 /** 親のツモ和了時の支払い */
@@ -92,6 +102,13 @@ export interface OyaTsumo {
   readonly type: "oyaTsumo";
   /** 子全員が支払う点数（オール） */
   readonly amount: number;
+  /**
+   * 支払う子の人数。省略時は 3（四人麻雀）
+   *
+   * 三人麻雀の支払い方式では 2 になる。四人麻雀の支払いではキーごと出さない
+   * （理由は {@link KoTsumo} の `koPayerCount` を参照）。
+   */
+  readonly koPayerCount?: 2 | 3;
 }
 
 /** 支払い情報 */

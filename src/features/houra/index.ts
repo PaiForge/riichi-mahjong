@@ -117,8 +117,8 @@ function evaluateHouraStructure(
  *
  * @param tehai 手牌 (14枚)
  * @param context 和了コンテキスト（和了牌、場風、自風、ドラ表示牌など）
- * @param ruleConfig ルール差分設定（任意）。符や点数区分のルールは解釈の優劣に
- *   影響するため、役判定時にも点数計算時と同じ設定を渡す必要がある
+ * @param ruleConfig ルール差分設定（任意）。符・点数区分・ドラの送りのルールは
+ *   解釈の優劣に影響するため、役判定時にも点数計算時と同じ設定を渡す必要がある
  * @returns 高点法の降順に並んだ和了解釈。役のある解釈が無ければ空配列
  */
 export function rankHouraInterpretations(
@@ -127,7 +127,15 @@ export function rankHouraInterpretations(
   ruleConfig?: Readonly<RuleConfig>,
 ): readonly HouraInterpretation[] {
   // ドラは面子分解によらず一定のため、解釈ごとに数え直さない
-  const dora = countDora(tehai, context.doraMarkers);
+  //
+  // 抜いた北は1枚1翻のドラとしてここで足す。countDora が返すのは表示牌から
+  // 決まる分（西の表示牌で抜いた北に重なる分を含む）だけなので重複しない。
+  // 解釈を選ぶ前に足すのは、翻が増えると高点法で採用する解釈が変わりうるため。
+  // 役の翻数には入れないので、抜きドラだけの手は役なしのまま和了にならない。
+  const nukiPeiCount = context.nukiPeiCount ?? 0;
+  const dora =
+    countDora(tehai, context.doraMarkers, { nukiPeiCount, ruleConfig }) +
+    nukiPeiCount;
 
   const candidates = getHouraStructures(tehai)
     .flatMap((decomposition) =>

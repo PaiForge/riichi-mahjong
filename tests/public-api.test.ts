@@ -201,6 +201,20 @@ describe("公開APIのエクスポート", () => {
 
       expect(ruleConfig.kiriageMangan).toBe(true);
     });
+
+    it("支払い方式とドラの送りを独立した項目として指定できること", () => {
+      const ruleConfig = {
+        tsumoPayment: "sanmaTsumoZon",
+        manzuDoraCycle: "routou",
+      } satisfies PublicApi.RuleConfig;
+
+      ruleConfig satisfies PublicApi.PaymentRuleConfig;
+      ruleConfig satisfies PublicApi.DoraRuleConfig;
+      ruleConfig.tsumoPayment satisfies PublicApi.TsumoPaymentMethod;
+      ruleConfig.manzuDoraCycle satisfies PublicApi.ManzuDoraCycle;
+
+      expect(ruleConfig.tsumoPayment).toBe("sanmaTsumoZon");
+    });
   });
 
   describe("Parser (parseMpsz / parseExtendedMpsz / formatMpsz)", () => {
@@ -292,6 +306,7 @@ describe("公開APIのエクスポート", () => {
     // ドラ
     "countDora",
     "getDoraNext",
+    "getDoraHai",
     // 面子
     "isValidKantsu",
     "isValidKoutsu",
@@ -403,6 +418,47 @@ describe("公開APIのエクスポート", () => {
       ) => number;
 
       expect(true).toBe(true);
+    });
+
+    it("ルール設定と抜いた北の枚数を受け取る型シグネチャを満たすこと", () => {
+      PublicApi.getDoraHai satisfies (
+        indicator: HaiKindId,
+        ruleConfig?: Readonly<PublicApi.DoraRuleConfig>,
+      ) => HaiKindId;
+      PublicApi.countDora satisfies (
+        tehai: Tehai,
+        indicators: readonly HaiKindId[],
+        options?: Readonly<PublicApi.CountDoraOptions>,
+      ) => number;
+
+      expect(true).toBe(true);
+    });
+
+    it("getDoraNext は配列の map に関数のまま渡せること", () => {
+      const indicators: readonly HaiKindId[] = [
+        PublicApi.HaiKind.ManZu1,
+        PublicApi.HaiKind.Sha,
+      ];
+
+      expect(indicators.map(PublicApi.getDoraNext)).toEqual([
+        PublicApi.HaiKind.ManZu2,
+        PublicApi.HaiKind.Pei,
+      ]);
+    });
+
+    it("点数計算コンフィグに抜いた北の枚数を書け、countDora の設定としても渡せること", () => {
+      const nukiPeiCount: PublicApi.NukiPeiCount = 2;
+      const config: PublicApi.ScoreCalculationConfig = {
+        agariHai: PublicApi.HaiKind.PinZu2,
+        isTsumo: true,
+        jikaze: PublicApi.HaiKind.Nan,
+        bakaze: PublicApi.HaiKind.Ton,
+        doraMarkers: [],
+        nukiPeiCount,
+      };
+      config satisfies PublicApi.CountDoraOptions;
+
+      expect(config.nukiPeiCount).toBe(2);
     });
   });
 
