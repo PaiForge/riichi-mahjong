@@ -66,6 +66,48 @@ const result = parseMpsz("123m456p789s11z222z")
 
 例外として `calculateShanten` は後方互換のため入力を再検証し、`Result` を返します。
 
+## 三人麻雀 (Sanma)
+
+三人麻雀のルールは `ruleConfig` の独立した項目で、抜いた北の枚数は `nukiPeiCount` で指定します。
+指定しなければ四人麻雀として計算します。
+
+- **ツモの支払い方式** (`tsumoPayment`): ツモ損 (`"sanmaTsumoZon"`) と北家折半 (`"sanmaSeppan"`)
+- **萬子のドラの送り** (`manzuDoraCycle`): `"routou"` で一萬の次を九萬とする
+- **抜きドラ** (`nukiPeiCount`): 抜いた北 1 枚につき 1 翻。抜いた北は手牌に含めない
+
+```ts
+import {
+  calculateScoreForTehai,
+  getPaymentTotal,
+  HaiKind,
+  type RuleConfig,
+} from "@pai-forge/riichi-mahjong";
+
+// 天鳳の段位戦に相当する組み合わせ。
+// 折半払いにするなら tsumoPayment を "sanmaSeppan" にする
+const ruleConfig: RuleConfig = {
+  tsumoPayment: "sanmaTsumoZon",
+  manzuDoraCycle: "routou",
+  doubleWindJantouFu: 4,
+};
+
+// tehai は検証済みの Tehai14（前節を参照）。例: 123p456p789p234s99s
+const result = calculateScoreForTehai(tehai, {
+  agariHai: HaiKind.SouZu4,
+  bakaze: HaiKind.Ton,
+  jikaze: HaiKind.Nan,
+  isTsumo: true,
+  doraMarkers: [],
+  nukiPeiCount: 1,
+  ruleConfig,
+});
+// 5 翻 20 符の満貫ツモ。payment は 2000/4000、支払う子は 1 人
+result.map((score) => getPaymentTotal(score.payment)); // => Ok(6000)
+```
+
+組み合わせは例であり、対局サイトのルールとの一致をライブラリが保証するものではありません。
+対応していないルールや矛盾する入力の扱いなど、詳細は [docs/scope.md](docs/scope.md#三人麻雀-sanma) を参照してください。
+
 ## 前提条件 (Prerequisites)
 
 開発やテスト実行には以下のツールが必要です。
