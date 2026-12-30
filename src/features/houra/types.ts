@@ -21,7 +21,7 @@ export interface HouraInterpretation {
   readonly yakuResult: YakuResult;
   /** 役の翻数合計（ドラを含まない） */
   readonly yakuHansu: number;
-  /** ドラの数（構造解釈によらず一定） */
+  /** 表示牌のドラと抜きドラの合計（構造解釈によらず一定） */
   readonly dora: number;
   /** 採用された構造に基づく符計算結果 */
   readonly fuResult: FuResult;

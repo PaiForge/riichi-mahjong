@@ -24,6 +24,7 @@ export type {
   IncompletedMentsu,
   Kazehai,
   Fu,
+  NukiPeiCount,
 } from "./types";
 export type {
   YakuResult,
@@ -35,6 +36,10 @@ export type {
   FuRuleConfig,
   ScoreLevelRuleConfig,
   YakumanRuleConfig,
+  TsumoPaymentMethod,
+  PaymentRuleConfig,
+  ManzuDoraCycle,
+  DoraRuleConfig,
   RuleConfig,
 } from "./types";
 export type {
@@ -126,7 +131,8 @@ export {
 // =============================================================================
 // Core - Dora
 // =============================================================================
-export { getDoraNext, countDora } from "./core/dora";
+export { getDoraNext, getDoraHai, countDora } from "./core/dora";
+export type { CountDoraOptions } from "./core/dora";
 
 // =============================================================================
 // Core - Machi (Wait) Classification

@@ -3,6 +3,7 @@ import { rankHouraInterpretations, selectHouraInterpretation } from "./index";
 import { detectYaku } from "../yaku";
 import { calculateScoreForTehai } from "../score";
 import { NoYakuError } from "../../errors";
+import { HaiKind } from "../../types";
 import {
   createHouraContextWithAgari,
   createScoreCalculationConfigWithAgari,
@@ -234,5 +235,91 @@ describe("役判定と点数計算の解釈の一致", () => {
     if (scoreResult.isErr()) {
       expect(scoreResult.error).toBeInstanceOf(NoYakuError);
     }
+  });
+});
+
+describe("抜きドラ (nukiPeiCount)", () => {
+  // 234m 345m 55m 123s 456s ロン(2m): 平和 1翻30符
+  const pinfuTehai = createTehai("23344555m123456s");
+
+  it("抜いた北の枚数だけ翻が増え、符は変わらないこと", () => {
+    for (const nukiPeiCount of [0, 1, 2, 3, 4] as const) {
+      const score = unwrapOrThrow(
+        calculateScoreForTehai(
+          pinfuTehai,
+          createScoreCalculationConfigWithAgari("2m", { nukiPeiCount }),
+        ),
+      );
+
+      expect(score.han).toBe(1 + nukiPeiCount);
+      expect(score.fu).toBe(30);
+    }
+  });
+
+  it("表示牌が西なら、抜いた北1枚につき抜きドラと表示牌のドラの2翻が増えること", () => {
+    const score = unwrapOrThrow(
+      calculateScoreForTehai(
+        pinfuTehai,
+        createScoreCalculationConfigWithAgari("2m", {
+          nukiPeiCount: 2,
+          doraMarkers: [HaiKind.Sha],
+        }),
+      ),
+    );
+
+    expect(score.han).toBe(1 + 2 + 2);
+  });
+
+  it("萬子のドラの送りの設定が点数計算のドラに届くこと", () => {
+    // 99m 123p 456p 123s 678s ロン(6s): 平和 1翻 + ドラ九萬2枚
+    const score = unwrapOrThrow(
+      calculateScoreForTehai(
+        createTehai("99m123456p123678s"),
+        createScoreCalculationConfigWithAgari("6s", {
+          doraMarkers: [HaiKind.ManZu1],
+          ruleConfig: { manzuDoraCycle: "routou" },
+        }),
+      ),
+    );
+
+    expect(score.detail.yakuResult).toEqual([["Pinfu", 1]]);
+    expect(score.han).toBe(3);
+  });
+
+  it("抜きドラは役ではないため、役の無い手は4枚抜いても和了にならないこと", () => {
+    const tehai = createTehai("234m234p456s678s55z");
+    const config = createScoreCalculationConfigWithAgari("4m", {
+      nukiPeiCount: 4,
+    });
+
+    expect(detectYaku(tehai, config)).toEqual([]);
+
+    const scoreResult = calculateScoreForTehai(tehai, config);
+    expect(scoreResult.isErr()).toBe(true);
+    if (scoreResult.isErr()) {
+      expect(scoreResult.error).toBeInstanceOf(NoYakuError);
+    }
+  });
+
+  it("役判定の役リストに抜きドラは現れないこと", () => {
+    const config = createScoreCalculationConfigWithAgari("2m", {
+      nukiPeiCount: 3,
+    });
+
+    expect(detectYaku(pinfuTehai, config)).toEqual([["Pinfu", 1]]);
+  });
+
+  it("0枚の指定と省略で結果が同じであること", () => {
+    const omitted = createScoreCalculationConfigWithAgari("2m");
+    const zero = createScoreCalculationConfigWithAgari("2m", {
+      nukiPeiCount: 0,
+    });
+
+    expect(unwrapOrThrow(calculateScoreForTehai(pinfuTehai, zero))).toEqual(
+      unwrapOrThrow(calculateScoreForTehai(pinfuTehai, omitted)),
+    );
+    expect(detectYaku(pinfuTehai, zero)).toEqual(
+      detectYaku(pinfuTehai, omitted),
+    );
   });
 });

@@ -3,6 +3,8 @@
  *
  * 麻雀にはローカルルールによる差異があるため、標準ルールからの差分のみを
  * 設定として受け取る。未指定のフィールドはすべて標準ルールとして扱う。
+ * 標準ルールは四人麻雀を前提とし、ツモの支払いは子3人または子2人と親1人、
+ * 萬子のドラは一萬から九萬までの全数字を順に送る。
  *
  * 役判定・符計算・点数計算のいずれの層からも参照するため、特定の feature
  * ではなく共有の型として定義する。
@@ -77,15 +79,82 @@ export interface YakumanRuleConfig {
 }
 
 /**
+ * ツモ和了の支払い方式 (TsumoPaymentMethod)
+ *
+ * - `"yonma"`: 四人麻雀の支払い（デフォルト）。子ツモは子2人と親1人、
+ *   親ツモは子3人が支払う
+ * - `"sanmaTsumoZon"`: 三人麻雀のツモ損。1人あたりの支払いは四麻と同じで、
+ *   北家の分だけ和了者の収入が減る（子の満貫ツモは 2000/4000 の計 6000）
+ * - `"sanmaSeppan"`: 三人麻雀の北家折半。北家が払うはずだった点数を、支払う
+ *   2人で半分ずつ負担する（子の満貫ツモは 3000/5000 の計 8000）
+ *
+ * 三麻の方式は「支払う人数」と「北家の分の扱い」が一体で決まる。2つの項目に
+ * 分けると「四人で折半」のような意味の無い組み合わせを書けてしまうため、
+ * 1つの選択肢にまとめている。
+ */
+export type TsumoPaymentMethod = "yonma" | "sanmaTsumoZon" | "sanmaSeppan";
+
+/**
+ * 支払いのルール差分設定 (PaymentRuleConfig)
+ *
+ * 「三人麻雀かどうか」や人数を表すフラグは無く、各項目は独立している。
+ * 三麻のルールは卓ごとに組み合わせが違い（抜きドラの無い三麻、萬子を
+ * すべて使う三麻など）、1つのフラグにまとめると方式が増えるたびに分岐が
+ * 掛け算で増えるため。支払い方式を変えても、ドラの送り
+ * （{@link DoraRuleConfig}）や抜きドラの扱いは変わらない。
+ */
+export interface PaymentRuleConfig {
+  /**
+   * ツモ和了の支払い方式（デフォルト `"yonma"`）
+   *
+   * ロンの点数・翻数・符・点数区分には影響しない。
+   */
+  readonly tsumoPayment?: TsumoPaymentMethod;
+}
+
+/**
+ * 萬子のドラの送り (ManzuDoraCycle)
+ *
+ * - `"all"`: 一萬から九萬までを順に送る（デフォルト）
+ * - `"routou"`: 萬子が老頭牌（一萬・九萬）だけの三人麻雀の送り。
+ *   一萬の次を九萬、九萬の次を一萬とする
+ *
+ * `"routou"` で標準と結果が変わるのは、表示牌が一萬のときだけ（九萬→一萬は
+ * 標準と同じ）。二萬〜八萬は二萬〜八萬を使わない卓では表示牌になりえないが、
+ * どの牌種にも必ず値を返せるよう、例外やエラーにはせず標準の送りのまま返す。
+ */
+export type ManzuDoraCycle = "all" | "routou";
+
+/**
+ * ドラのルール差分設定 (DoraRuleConfig)
+ *
+ * 「三人麻雀かどうか」や人数を表すフラグは無く、各項目は独立している
+ * （理由は {@link PaymentRuleConfig} を参照）。抜いた北の枚数はルールではなく
+ * 和了時の局面なので、ここではなく役判定・点数計算の入力
+ * （`nukiPeiCount`）で受け取る。
+ */
+export interface DoraRuleConfig {
+  /** 萬子のドラの送り（デフォルト `"all"`） */
+  readonly manzuDoraCycle?: ManzuDoraCycle;
+}
+
+/**
  * ルール差分設定 (RuleConfig)
  *
  * 符計算（{@link FuRuleConfig}）・点数区分（{@link ScoreLevelRuleConfig}）・
- * 役満（{@link YakumanRuleConfig}）のルール差分をまとめて指定する。
+ * 役満（{@link YakumanRuleConfig}）・支払い（{@link PaymentRuleConfig}）・
+ * ドラ（{@link DoraRuleConfig}）のルール差分をまとめて指定する。
  * 未指定のフィールドはすべて標準ルール（連風牌2符・切り上げ満貫なし・
- * ダブル役満なし・複合役満の合算なし）として扱う。
+ * ダブル役満なし・複合役満の合算なし・四人麻雀のツモの支払い・萬子の
+ * 全数字のドラの送り）として扱う。
  *
  * 役判定と点数計算は同じ和了構造の解釈を採用する必要があるため、両APIには
  * 同じルール設定を渡すこと。
  */
 export interface RuleConfig
-  extends FuRuleConfig, ScoreLevelRuleConfig, YakumanRuleConfig {}
+  extends
+    FuRuleConfig,
+    ScoreLevelRuleConfig,
+    YakumanRuleConfig,
+    PaymentRuleConfig,
+    DoraRuleConfig {}
