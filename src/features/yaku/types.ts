@@ -1,6 +1,7 @@
 import type {
   RuleConfig,
   YakumanRuleConfig,
+  NukiPeiCount,
   HaiKindId,
   Kazehai,
   Shuntsu,
@@ -148,14 +149,30 @@ export interface DetectYakuConfig {
    * 立直・裏ドラを足す手順は docs/scope.md を参照）。
    */
   readonly doraMarkers?: readonly HaiKindId[];
+  /**
+   * 抜いた北の枚数（抜きドラ、デフォルト 0）
+   *
+   * 三人麻雀で和了者が抜いた北の枚数。1枚につき1翻をドラとして足し、ドラ
+   * 表示牌が西（ドラが北）なら表示牌1枚ごとに抜いた北にもドラが重なる。
+   * 役ではないため役判定の結果には現れず、抜きドラだけでは和了にならない。
+   * 抜いた北は手牌（14枚）に含めないこと。
+   *
+   * 抜いた北は和了時に卓へ公開されている枚数だけで決まり、立直が前提の裏ドラや
+   * 牌種IDで表せない赤ドラと違って手牌と局面から数えられるので、ライブラリが
+   * 数える。利用側で翻を足す形にすると、西の表示牌との重なりを計算し直すことに
+   * なるうえ、足した翻で高点法の採用する解釈が変わりうる（変われば符の内訳がずれる）。
+   * 範囲外の枚数は実行時に検証せず、型で防ぐ。
+   */
+  readonly nukiPeiCount?: NukiPeiCount;
   /** ツモ和了かどうか */
   readonly isTsumo?: boolean;
   /**
    * ルール差分設定（任意）。未指定時は標準ルール
-   * （ダブル役満・複合の合算なし・連風牌2符・切り上げ満貫なし）。
+   * （ダブル役満・複合の合算なし・連風牌2符・切り上げ満貫なし・四人麻雀の
+   * ツモの支払い・萬子の全数字のドラの送り）。
    *
-   * 役満以外（符・点数区分）のルールも受け付けるのは、高点法で採用する解釈の
-   * 決定に符と点数が関わるため。点数計算（`calculateScoreForTehai`）と同じ
+   * 役満以外（符・点数区分・ドラの送り）のルールも受け付けるのは、高点法で
+   * 採用する解釈の決定に符と点数が関わるため。点数計算（`calculateScoreForTehai`）と同じ
    * 解釈を得るには、両APIに同じルール設定を渡すこと。
    */
   readonly ruleConfig?: RuleConfig;
@@ -188,6 +205,9 @@ export interface HouraContext {
    * 立直・裏ドラを足す手順は docs/scope.md を参照）。
    */
   readonly doraMarkers: readonly HaiKindId[];
+
+  /** 抜いた北の枚数（省略時は 0）。{@link DetectYakuConfig} を参照 */
+  readonly nukiPeiCount?: NukiPeiCount | undefined;
 
   /**
    * 役満ルール設定

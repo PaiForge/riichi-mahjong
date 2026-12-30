@@ -2,6 +2,7 @@ import type {
   Fu,
   RuleConfig,
   ScoreLevelRuleConfig,
+  TsumoPaymentMethod,
   YakumanRuleConfig,
 } from "../../../types";
 import type { Hansu, YakuName } from "../../yaku/types";
@@ -52,15 +53,21 @@ export function calculateBasePoints(fu: Fu, han: number): number {
 
 /**
  * 支払い情報から和了者が受け取る総点数を計算する
+ *
+ * ツモの合計は支払い情報の `koPayerCount`（支払う子の人数）から求めるため、
+ * 支払い方式の設定を渡し直す必要は無い。`koPayerCount` の無い支払いは
+ * 四人麻雀（子ツモは子2人と親1人、親ツモは子3人）として合計する。
  */
 export function getPaymentTotal(payment: Readonly<Payment>): number {
   switch (payment.type) {
     case "ron":
       return payment.amount;
     case "koTsumo":
-      return payment.amount[0] * 2 + payment.amount[1];
+      return (
+        payment.amount[0] * (payment.koPayerCount ?? 2) + payment.amount[1]
+      );
     case "oyaTsumo":
-      return payment.amount * 3;
+      return payment.amount * (payment.koPayerCount ?? 3);
   }
 }
 
@@ -244,7 +251,8 @@ export function calculateScore(
  * @param yakumanMultiplier 役満単位（{@link getYakumanMultiplier} で算出。
  *   1 以上なら翻数・符によらず役満単位分の固定支払いになる。
  *   省略時は 0 = 役満役なしとして翻数・符から計算する）
- * @param ruleConfig ルール差分設定（省略時は切り上げ満貫なし）
+ * @param ruleConfig ルール差分設定（省略時は切り上げ満貫なし・四人麻雀の
+ *   ツモの支払い）
  */
 export function calculateScoreFromHanAndFu(
   yakuHansu: number,
@@ -263,33 +271,85 @@ export function calculateScoreFromHanAndFu(
 }
 
 /**
+ * 北家折半の支払い額を計算する (Seppan)
+ *
+ * 四人麻雀の支払い額に、北家が払うはずだった点数の半額を足し、100点単位に
+ * 切り上げる。
+ *
+ *   折半の支払い = ceil100(四麻の支払い + 北家の分 / 2)
+ *
+ * 例: 子ツモ 300/500 は北家の分 300 の半額 150 を足して 500/700、
+ * 親ツモ 500 オールは 250 を足して 800 オールになる。満貫以上では端数が
+ * 出ない。
+ *
+ * 切り上げは、点棒の最小単位が100点であることと、麻雀の点数の端数は切り上げる
+ * 慣行に合わせたもの。雀魂の実際の処理は未確認。端数の扱いを変える場合に
+ * 直す場所が1か所で済むよう、折半の計算はこの関数に閉じている。
+ *
+ * @param yonmaPay 四人麻雀での支払い額
+ * @param peichaPay 北家が払うはずだった点数
+ */
+function addHalfOfPeichaPay(yonmaPay: number, peichaPay: number): number {
+  return ceil100(yonmaPay + peichaPay / 2);
+}
+
+/**
  * 基本点から支払い情報を計算する
+ *
+ * ロンの点数はツモの支払い方式によらない（三麻でも四麻と同じ）。ツモは
+ * 四人麻雀での1人あたりの支払いを先に出し、方式の分岐で形を決める。
+ * どの方式でもツモの支払いは基本点の単調非減少な関数なので、高点法の比較
+ * （基本点 → 翻数 → 符）は支払い方式を知らなくてよい。
+ *
+ * 方式ごとの計算はこの switch に閉じる。既定の分岐を置かないので、
+ * {@link TsumoPaymentMethod} に方式を足すと対応する分岐を書くまで型エラーに
+ * なる。
  */
 function calculatePayment(
   basePoints: number,
-  context: Readonly<Pick<CalculateScoreConfig, "isOya" | "isTsumo">>,
+  config: Readonly<
+    Pick<CalculateScoreConfig, "isOya" | "isTsumo" | "ruleConfig">
+  >,
 ): Payment {
-  if (context.isTsumo) {
-    if (context.isOya) {
-      // 親ツモ: オール (基本点 * 2)
-      const allPay = ceil100(basePoints * 2);
-      return { type: "oyaTsumo", amount: allPay };
-    } else {
-      // 子ツモ: 親の支払い = 基本点 * 2, 子の支払い = 基本点 * 1
-      const parentPay = ceil100(basePoints * 2);
-      const childPay = ceil100(basePoints * 1);
-      return { type: "koTsumo", amount: [childPay, parentPay] };
-    }
-  } else {
-    // ロン和了
-    if (context.isOya) {
-      // 親ロン: 基本点 * 6
-      const pay = ceil100(basePoints * 6);
-      return { type: "ron", amount: pay };
-    } else {
-      // 子ロン: 基本点 * 4
-      const pay = ceil100(basePoints * 4);
-      return { type: "ron", amount: pay };
-    }
+  const { isOya, isTsumo } = config;
+
+  if (!isTsumo) {
+    // 親ロン: 基本点 * 6, 子ロン: 基本点 * 4
+    return { type: "ron", amount: ceil100(basePoints * (isOya ? 6 : 4)) };
+  }
+
+  // 四人麻雀での1人あたりの支払い
+  // 子ツモ: 子は基本点 * 1, 親は基本点 * 2 / 親ツモ: 子は全員 基本点 * 2
+  const koPay = ceil100(basePoints);
+  const oyaPay = ceil100(basePoints * 2);
+  const allPay = ceil100(basePoints * 2);
+
+  const method: TsumoPaymentMethod = config.ruleConfig?.tsumoPayment ?? "yonma";
+  switch (method) {
+    case "yonma":
+      // koPayerCount は出さない（四麻の結果の形を変えないため）
+      return isOya
+        ? { type: "oyaTsumo", amount: allPay }
+        : { type: "koTsumo", amount: [koPay, oyaPay] };
+    case "sanmaTsumoZon":
+      return isOya
+        ? { type: "oyaTsumo", amount: allPay, koPayerCount: 2 }
+        : { type: "koTsumo", amount: [koPay, oyaPay], koPayerCount: 1 };
+    case "sanmaSeppan":
+      // 北家は子なので、北家の分は子ツモなら子の支払い、親ツモならオールの額
+      return isOya
+        ? {
+            type: "oyaTsumo",
+            amount: addHalfOfPeichaPay(allPay, allPay),
+            koPayerCount: 2,
+          }
+        : {
+            type: "koTsumo",
+            amount: [
+              addHalfOfPeichaPay(koPay, koPay),
+              addHalfOfPeichaPay(oyaPay, koPay),
+            ],
+            koPayerCount: 1,
+          };
   }
 }

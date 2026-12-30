@@ -8,6 +8,8 @@ import {
 } from "./index";
 import type { FuResult } from "./lib/fu/types";
 import type { HouraContext } from "../yaku/types";
+import type { TsumoPaymentMethod } from "../../types";
+import type { Payment } from "./index";
 import { type Fu, HaiKind } from "../../types";
 import { calculateScoreForTehai, rankScoresForTehai } from "./index";
 import { detectYaku } from "../yaku";
@@ -652,5 +654,129 @@ describe("和了解釈ごとの点数の一覧 (rankScoresForTehai)", () => {
 
     expect(first).toEqual(best);
     expect(first?.detail.yakuResult).toEqual(detectYaku(tehai, config));
+  });
+});
+
+describe("ツモの支払い方式 (tsumoPayment)", () => {
+  const MANGAN = { han: 5, fu: 30, yakumanMultiplier: 0 } as const;
+  const YAKUMAN = { han: 13, fu: 30, yakumanMultiplier: 1 } as const;
+  const ICHIHAN = { han: 1, fu: 30, yakumanMultiplier: 0 } as const;
+
+  const tsumo = (
+    hand: typeof MANGAN | typeof YAKUMAN | typeof ICHIHAN,
+    isOya: boolean,
+    tsumoPayment: TsumoPaymentMethod,
+  ): Payment =>
+    calculateScore(hand.han, hand.fu, {
+      isOya,
+      isTsumo: true,
+      yakumanMultiplier: hand.yakumanMultiplier,
+      ruleConfig: { tsumoPayment },
+    }).payment;
+
+  describe("子のツモ: 子1人と親が支払い、合計は2人分になること", () => {
+    it.each([
+      ["ツモ損", "満貫", MANGAN, "sanmaTsumoZon", [2000, 4000], 6000],
+      ["ツモ損", "役満", YAKUMAN, "sanmaTsumoZon", [8000, 16000], 24000],
+      ["ツモ損", "30符1翻", ICHIHAN, "sanmaTsumoZon", [300, 500], 800],
+      ["折半", "満貫", MANGAN, "sanmaSeppan", [3000, 5000], 8000],
+      ["折半", "役満", YAKUMAN, "sanmaSeppan", [12000, 20000], 32000],
+      [
+        "折半（端数は100点単位に切り上げ）",
+        "30符1翻",
+        ICHIHAN,
+        "sanmaSeppan",
+        [500, 700],
+        1200,
+      ],
+    ] as const)("%s %s", (_method, _level, hand, method, amount, total) => {
+      const payment = tsumo(hand, false, method);
+
+      expect(payment).toEqual({ type: "koTsumo", amount, koPayerCount: 1 });
+      expect(getPaymentTotal(payment)).toBe(total);
+    });
+  });
+
+  describe("親のツモ: 子2人が支払い、合計は2人分になること", () => {
+    it.each([
+      ["ツモ損", "満貫", MANGAN, "sanmaTsumoZon", 4000, 8000],
+      ["ツモ損", "役満", YAKUMAN, "sanmaTsumoZon", 16000, 32000],
+      ["ツモ損", "30符1翻", ICHIHAN, "sanmaTsumoZon", 500, 1000],
+      ["折半", "満貫", MANGAN, "sanmaSeppan", 6000, 12000],
+      ["折半", "役満", YAKUMAN, "sanmaSeppan", 24000, 48000],
+      [
+        "折半（端数は100点単位に切り上げ）",
+        "30符1翻",
+        ICHIHAN,
+        "sanmaSeppan",
+        800,
+        1600,
+      ],
+    ] as const)("%s %s", (_method, _level, hand, method, amount, total) => {
+      const payment = tsumo(hand, true, method);
+
+      expect(payment).toEqual({ type: "oyaTsumo", amount, koPayerCount: 2 });
+      expect(getPaymentTotal(payment)).toBe(total);
+    });
+  });
+
+  it.each([false, true])(
+    "yonma を明示しても省略時と同じ結果で、koPayerCount のキー自体が無いこと（親: %s）",
+    (isOya) => {
+      const omitted = calculateScore(5, 30, { isOya, isTsumo: true }).payment;
+      const explicit = tsumo(MANGAN, isOya, "yonma");
+
+      expect(explicit).toEqual(omitted);
+      expect("koPayerCount" in omitted).toBe(false);
+      expect("koPayerCount" in explicit).toBe(false);
+    },
+  );
+
+  it.each([
+    ["sanmaTsumoZon", false],
+    ["sanmaTsumoZon", true],
+    ["sanmaSeppan", false],
+    ["sanmaSeppan", true],
+  ] as const)(
+    "%s でもロンの点数は四麻と同じであること（親: %s）",
+    (tsumoPayment, isOya) => {
+      for (const han of [1, 5, 13]) {
+        const yonma = calculateScore(han, 30, { isOya, isTsumo: false });
+        const sanma = calculateScore(han, 30, {
+          isOya,
+          isTsumo: false,
+          ruleConfig: { tsumoPayment },
+        });
+
+        expect(sanma).toEqual(yonma);
+      }
+    },
+  );
+
+  it("koPayerCount の無い支払いは四麻として合計すること", () => {
+    expect(getPaymentTotal({ type: "koTsumo", amount: [2000, 4000] })).toBe(
+      8000,
+    );
+    expect(getPaymentTotal({ type: "oyaTsumo", amount: 4000 })).toBe(12000);
+  });
+
+  it("手牌からの点数計算 (calculateScoreForTehai) にも支払い方式が届くこと", () => {
+    // 234m 345m 55m 123s 456s ツモ(2m): 平和 + 門前清自摸和 2翻20符 (400/700)
+    const score = unwrapOrThrow(
+      calculateScoreForTehai(
+        createTehai("23344555m123456s"),
+        createScoreCalculationConfigWithAgari("2m", {
+          isTsumo: true,
+          ruleConfig: { tsumoPayment: "sanmaSeppan" },
+        }),
+      ),
+    );
+
+    // 400 + 200 = 600, 700 + 200 = 900
+    expect(score.payment).toEqual({
+      type: "koTsumo",
+      amount: [600, 900],
+      koPayerCount: 1,
+    });
   });
 });

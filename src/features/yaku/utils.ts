@@ -44,6 +44,7 @@ export function toHouraContext(
     bakaze: config.bakaze,
     jikaze: config.jikaze,
     doraMarkers: config.doraMarkers ?? [],
+    nukiPeiCount: config.nukiPeiCount,
     isTsumo: config.isTsumo,
     yakumanRuleConfig: config.ruleConfig,
   };
